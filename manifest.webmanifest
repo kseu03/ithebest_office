@@ -1,18 +1,25 @@
 {
-  "name": "I THE BEST (I1B) · AI 경영 사무실",
-  "short_name": "I THE BEST",
-  "description": "I THE BEST (I1B) AI 경영 사무실 — 대표님을 위한 AI 임원진 대시보드",
+  "name": "I THE BEST (I1B) · 경영 본부",
+  "short_name": "경영 본부",
+  "description": "I THE BEST (I1B) 경영 본부 — 대표 전용 경영 포털",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "id": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui", "browser"],
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
   "orientation": "any",
   "background_color": "#fafaf8",
   "theme_color": "#fafaf8",
-  "categories": ["business", "productivity"],
+  "categories": [
+    "business",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "./icon-192.png",
