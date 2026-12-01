@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="UCASA — 2026 Winter Collection">
 <meta property="og:description" content="다섯 개의 옷, 하나의 옷장. UCASA 2026 윈터 컬렉션.">
-<meta property="og:image" content="https://kseu03.github.io/ithebest_office/ucasa/assets/01.webp">
+<meta property="og:image" content="https://kseu03.github.io/ithebest_office/ucasa/assets/og.jpg">
 <meta property="og:url" content="https://kseu03.github.io/ithebest_office/ucasa/">
 <link rel="canonical" href="https://kseu03.github.io/ithebest_office/ucasa/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141414'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='%23fff' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E">
@@ -412,7 +412,7 @@ h1{
 <div class="overlay" id="overlay"></div>
 <aside class="cart" id="cart" aria-hidden="true" aria-label="장바구니">
   <div class="cart-head">
-    <h2>Cart</h2>
+    <h2>Cart <span id="cartHeadCount">0</span></h2>
     <button id="cartClose" aria-label="장바구니 닫기">Close</button>
   </div>
   <p class="demo-note">시연용 데모 장바구니입니다. 실제 주문·결제는 진행되지 않으며, 담긴 내용은 이 브라우저에만 저장됩니다.</p>
@@ -497,6 +497,7 @@ h1{
   const cartItemsEl = $("#cartItems");
   const cartTotalEl = $("#cartTotal");
   const cartCountEl = $("#cartCount");
+  const cartHeadCount = $("#cartHeadCount");
   const mbar = $("#mbar");
   const mbarPrice = $("#mbarPrice");
 
@@ -719,6 +720,7 @@ h1{
   function renderCart(){
     const n = cartCount();
     cartCountEl.textContent = n;
+    cartHeadCount.textContent = "(" + n + ")";
     cartCountEl.classList.toggle("on", n > 0);
     cartTotalEl.textContent = won(cartTotal());
 
