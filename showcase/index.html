@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OUR BAKERY · 여의도 한강점 — Dirty Choco &amp; Hangang View</title>
+<meta name="description" content="유람선 터미널 2층, 66평 통창 베이커리. 더티초코 · 리버 에이드 · 베이커스 테이블 · 한강 뷰. 아우어베이커리 여의도 한강점 쇼케이스.">
+<meta name="theme-color" content="#0b0908">
+<meta property="og:type" content="website">
+<meta property="og:title" content="OUR BAKERY · 여의도 한강점">
+<meta property="og:description" content="유람선 터미널 2층, 어디에 앉아도 창가. 더티초코와 한강 뷰.">
+<meta property="og:image" content="https://kseu03.github.io/ithebest_office/showcase/assets/og.jpg">
+<meta property="og:url" content="https://kseu03.github.io/ithebest_office/showcase/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/dirtychoco.webp">
+<link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/dirtychoco.webp" as="image">
+<style>
+@font-face{
+  font-family:'Anton';src:url('assets/fonts/anton-latin.woff2') format('woff2');
+  font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF;
+}
+@font-face{
+  font-family:'Instrument Serif';src:url('assets/fonts/instrument-serif-italic-latin.woff2') format('woff2');
+  font-weight:400;font-style:italic;font-display:swap;unicode-range:U+0000-00FF;
+}
+:root{
+  --ease:cubic-bezier(0.22, 1, 0.36, 1);
+  --ink:#f6efe6;
+  --muted:rgba(246,239,230,.58);
+  --line:rgba(246,239,230,.16);
+  --bgc1:#2b160e; --bgc2:#7a3f21; --bgc3:#160b07;
+  --accent:#f0b072;
+  --pad:20px;
+  --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  --disp:'Anton','Arial Narrow',Impact,sans-serif;
+  --serif:'Instrument Serif',Georgia,serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:#0b0908;color:var(--ink);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  font-feature-settings:"ss01" on;
+}
+body.locked{overflow:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:var(--accent);color:#1a0f08}
+
+/* ── grain ───────────────────────────────────────────── */
+.grain{
+  position:fixed;inset:-50%;z-index:60;pointer-events:none;opacity:.055;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grainShift 6s steps(6) infinite;
+}
+@keyframes grainShift{
+  0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}
+  60%{transform:translate(-2%,-2%)}80%{transform:translate(3%,1%)}100%{transform:translate(0,0)}
+}
+
+/* ── top bar ─────────────────────────────────────────── */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:calc(env(safe-area-inset-top) + 12px) var(--pad) 12px;
+  mix-blend-mode:normal;
+  background:linear-gradient(to bottom,rgba(11,9,8,.55),rgba(11,9,8,0));
+  transition:background .4s var(--ease),backdrop-filter .4s;
+}
+.topbar.solid{background:rgba(11,9,8,.82);backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid rgba(246,239,230,.08)}
+.brand{display:flex;align-items:baseline;gap:8px;letter-spacing:.22em;font-size:11px;font-weight:700;text-transform:uppercase}
+.brand b{font-size:12.5px}
+.brand span{color:var(--muted);letter-spacing:.16em;font-size:9.5px}
+.nav{display:none;gap:28px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.nav a{transition:color .3s}
+.nav a:hover{color:var(--ink)}
+.cartbtn{
+  display:flex;align-items:center;gap:8px;border:1px solid var(--line);
+  border-radius:999px;padding:8px 14px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  transition:border-color .3s,background .3s,transform .3s var(--ease);
+}
+.cartbtn:hover{border-color:var(--ink);background:rgba(246,239,230,.06)}
+.cartbtn:active{transform:scale(.96)}
+.cartbtn .cnt{display:inline-grid;place-items:center;min-width:17px;height:17px;border-radius:999px;background:var(--accent);color:#1a0f08;font-size:10px;font-weight:800;letter-spacing:0}
+.cartbtn .cnt[data-empty="1"]{background:rgba(246,239,230,.18);color:var(--ink)}
+
+/* ── stage ───────────────────────────────────────────── */
+.stage{
+  position:relative;min-height:100svh;min-height:100dvh;
+  display:flex;flex-direction:column;justify-content:flex-start;
+  padding:calc(env(safe-area-inset-top) + 58px) 0 calc(env(safe-area-inset-bottom) + 14px);
+  overflow:hidden;isolate:true;
+  touch-action:pan-y;
+}
+.bgs{position:absolute;inset:0;z-index:-2}
+.bg{position:absolute;inset:0;opacity:0;transition:opacity 1.05s var(--ease)}
+.bg.on{opacity:1}
+.bg::after{
+  content:"";position:absolute;inset:-20%;
+  background:conic-gradient(from 0deg at 50% 50%,transparent 0deg,rgba(255,255,255,.07) 60deg,transparent 130deg,rgba(255,255,255,.04) 220deg,transparent 300deg);
+  animation:spin 42s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vignette{position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(120% 70% at 50% 108%,rgba(0,0,0,.62),transparent 62%),
+    linear-gradient(to bottom,rgba(11,9,8,.42),transparent 26%,transparent 72%,rgba(11,9,8,.55));
+  transition:background 1s var(--ease);
+}
+
+/* editorial rail */
+.rail{display:none}
+@media (min-width:860px){
+  .rail{
+    display:block;position:absolute;left:20px;top:50%;z-index:4;
+    writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);
+    font-size:8.5px;letter-spacing:.32em;text-transform:uppercase;
+    color:rgba(246,239,230,.32);pointer-events:none;white-space:nowrap;
+  }
+}
+
+/* hero stack */
+.hero{position:relative;flex:1;display:flex;flex-direction:column;min-height:0}
+.kicker{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--pad);font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);
+}
+.kicker .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);display:inline-block;margin-right:8px;vertical-align:middle;transition:background .8s}
+.kicker .idx{font-variant-numeric:tabular-nums;letter-spacing:.12em}
+.kicker .idx b{color:var(--ink)}
+
+.giantwrap{
+  position:relative;flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center;
+  padding-top:18px;pointer-events:none;transform:translateY(calc(var(--p,0) * -40px));
+}
+.giant{
+  font-family:var(--disp);font-weight:400;line-height:.82;letter-spacing:-.012em;
+  text-align:center;white-space:nowrap;color:rgba(255,255,255,.15);
+  -webkit-text-stroke:.6px rgba(255,255,255,.13);
+  font-size:clamp(48px,20vw,240px);
+  transition:opacity .4s var(--ease);
+  padding-bottom:.06em;
+}
+.gline{display:block;overflow:hidden;padding:.02em .1em}
+.gch{display:inline-block;transform:translate3d(0,110%,0) rotate(5deg);opacity:0;transition:transform 1.05s var(--ease),opacity .7s var(--ease)}
+.gch.in{transform:none;opacity:1}
+.gch.sp{width:.22em}
+
+/* media */
+.media-wrap{
+  position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  width:min(70vw,340px);z-index:2;
+  perspective:1100px;
+  transition:opacity .5s var(--ease);
+}
+.media-tilt{
+  transform-style:preserve-3d;
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(0);
+  transition:transform .5s var(--ease);
+  will-change:transform;
+}
+.media-float{animation:floaty 7s ease-in-out infinite;transform-style:preserve-3d}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.media{
+  position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden;
+  box-shadow:0 46px 70px -34px rgba(0,0,0,.85),0 10px 24px -12px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.1);
+  background:#161210;
+  transform:translateZ(0);
+}
+.media .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;
+  transform:scale(1.07);transition:opacity .95s var(--ease),transform 1.25s var(--ease);
+  filter:saturate(1.02)}
+.media .shot.on{opacity:1;transform:scale(1)}
+.media .edge{position:absolute;inset:0;border-radius:20px;pointer-events:none;
+  background:linear-gradient(150deg,rgba(255,255,255,.16),transparent 32%,transparent 70%,rgba(0,0,0,.25));
+  mix-blend-mode:overlay}
+.media-glow{
+  position:absolute;left:50%;top:52%;width:130%;aspect-ratio:1;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,var(--accent) 0%,transparent 62%);
+  opacity:.22;filter:blur(28px);z-index:-1;transition:background 1s var(--ease),opacity 1s;
+}
+.media-tag{
+  position:absolute;z-index:3;top:14px;left:-10px;
+  background:rgba(16,12,10,.72);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.14);border-radius:999px;
+  padding:7px 12px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;
+  transform:rotate(-6deg);white-space:nowrap;
+}
+.media-tag.right{left:auto;right:-12px;top:auto;bottom:22px;transform:rotate(5deg)}
+
+/* meta */
+.meta{
+  position:relative;z-index:4;padding:16px var(--pad) 0;
+  display:grid;gap:10px;justify-items:start;
+}
+.meta > *{transition:opacity .35s var(--ease),transform .55s var(--ease)}
+.meta.out > *{opacity:0;transform:translateY(14px)}
+.meta h1{margin:0;font-size:clamp(26px,7.4vw,44px);font-weight:800;letter-spacing:-.035em;line-height:1.02;display:flex;align-items:baseline;gap:10px}
+.meta h1 em{font-family:var(--serif);font-style:italic;font-weight:400;font-size:.52em;letter-spacing:0;color:var(--accent)}
+.meta .desc{margin:0;font-size:12.5px;line-height:1.6;color:rgba(246,239,230,.72);max-width:34ch;word-break:keep-all}
+.meta .row{display:flex;align-items:center;gap:10px;width:100%;flex-wrap:wrap}
+.price{font-size:15px;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.price small{display:block;font-size:9px;letter-spacing:.18em;color:var(--muted);font-weight:500;margin-top:3px;text-transform:uppercase}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:11px 18px;
+  font-size:11.5px;letter-spacing:.08em;font-weight:600;border:1px solid rgba(246,239,230,.3);
+  transition:background .35s var(--ease),color .35s,border-color .35s,transform .35s var(--ease);
+  white-space:nowrap;
+}
+.btn:hover{background:var(--ink);color:#150d08;border-color:var(--ink)}
+.btn:active{transform:scale(.97)}
+.btn.solid{background:var(--accent);border-color:var(--accent);color:#1a0f08}
+.btn.solid:hover{background:var(--ink);border-color:var(--ink)}
+.btn svg{width:13px;height:13px}
+
+/* switcher */
+.switcher{
+  position:relative;z-index:5;display:flex;gap:8px;padding:14px var(--pad) 6px;
+  overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;
+}
+.switcher::-webkit-scrollbar{display:none}
+.thumb{
+  flex:1 1 0;min-width:0;text-align:left;padding:8px 6px 9px;border-radius:12px;
+  border:1px solid transparent;background:rgba(255,255,255,.03);
+  transition:background .4s var(--ease),border-color .4s,transform .4s var(--ease);
+  position:relative;overflow:hidden;
+}
+.thumb img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:7px;opacity:.42;
+  filter:grayscale(.5);transition:opacity .5s var(--ease),filter .5s var(--ease)}
+.thumb span{display:block;margin-top:6px;font-size:8.5px;letter-spacing:.12em;color:var(--muted);
+  text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .4s}
+.thumb i{position:absolute;left:6px;right:6px;bottom:0;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .7s var(--ease)}
+.thumb.on{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);transform:translateY(-2px)}
+.thumb.on img{opacity:1;filter:none}
+.thumb.on span{color:var(--ink)}
+.thumb.on i{transform:scaleX(1)}
+
+.hint{
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 0 4px;
+  font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(246,239,230,.4);
+  transition:opacity .8s;
+}
+.hint.gone{opacity:0}
+.hint svg{width:26px;height:8px;animation:slide 2.4s ease-in-out infinite}
+@keyframes slide{0%,100%{transform:translateX(-3px);opacity:.5}50%{transform:translateX(3px);opacity:1}}
+
+/* ── marquee ─────────────────────────────────────────── */
+.marquee{
+  border-top:1px solid rgba(246,239,230,.1);border-bottom:1px solid rgba(246,239,230,.1);
+  background:#0b0908;overflow:hidden;padding:16px 0;position:relative;z-index:3;
+}
+.marquee-track{display:flex;gap:36px;width:max-content;animation:marq 38s linear infinite}
+.marquee span{font-family:var(--disp);font-size:clamp(22px,4vw,40px);letter-spacing:.02em;
+  color:transparent;-webkit-text-stroke:1px rgba(246,239,230,.34);white-space:nowrap;display:flex;align-items:center;gap:36px}
+.marquee span::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);opacity:.85}
+.marquee span.fill{color:rgba(246,239,230,.92);-webkit-text-stroke:0}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* ── generic section ─────────────────────────────────── */
+section{position:relative}
+.wrap{max-width:1240px;margin:0 auto;padding:0 var(--pad)}
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:9.5px;letter-spacing:.28em;
+  text-transform:uppercase;color:var(--muted);margin:0 0 26px}
+.eyebrow b{color:var(--accent);font-weight:600}
+.eyebrow::after{content:"";flex:1;height:1px;background:rgba(246,239,230,.14)}
+
+.reveal{opacity:0;transform:translateY(26px);transition:opacity 1s var(--ease),transform 1.15s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.line-mask{display:block;overflow:hidden}
+.line-mask > span{display:block;transform:translateY(105%);transition:transform 1.15s var(--ease)}
+.reveal.in .line-mask > span{transform:none}
+
+/* story */
+.story{padding:84px 0 70px;background:linear-gradient(180deg,#0b0908,#100c0a 55%,#0b0908)}
+.story h2{
+  margin:0 0 40px;font-size:clamp(30px,6.4vw,68px);line-height:1.06;letter-spacing:-.045em;font-weight:800;
+  word-break:keep-all;
+}
+.story h2 em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em;color:var(--accent)}
+.story-grid{display:grid;gap:26px}
+.story-photo{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/5}
+.story-photo img{width:100%;height:100%;object-fit:cover;transform:scale(1.14);transition:transform 1.6s var(--ease)}
+.story-photo.in img{transform:scale(1)}
+.story-photo figcaption{position:absolute;left:14px;bottom:14px;font-size:9px;letter-spacing:.2em;
+  text-transform:uppercase;color:rgba(255,255,255,.72);background:rgba(0,0,0,.4);
+  backdrop-filter:blur(6px);padding:6px 10px;border-radius:999px}
+.story-copy p{margin:0 0 18px;font-size:14px;line-height:1.85;color:rgba(246,239,230,.72);word-break:keep-all}
+.story-copy p strong{color:var(--ink);font-weight:700}
+.story-copy .pull{font-family:var(--serif);font-style:italic;font-size:clamp(20px,4.4vw,30px);
+  line-height:1.4;color:var(--ink);margin:26px 0 30px;letter-spacing:-.01em}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(246,239,230,.14);
+  border:1px solid rgba(246,239,230,.14);border-radius:14px;overflow:hidden;margin-top:8px}
+.fact{background:#0e0b09;padding:16px 12px}
+.fact b{display:block;font-family:var(--disp);font-size:clamp(20px,4.6vw,30px);line-height:1;margin-bottom:7px}
+.fact span{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+/* catering */
+.catering{padding:0 0 84px;background:#0b0908}
+.cater-band{position:relative;height:clamp(240px,42vw,420px);overflow:hidden;margin-bottom:0}
+.cater-band img{width:100%;height:100%;object-fit:cover;filter:brightness(.72) saturate(.95)}
+.cater-band::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(102deg,rgba(11,9,8,.82) 0%,rgba(11,9,8,.5) 38%,rgba(11,9,8,.08) 68%,transparent 100%)}
+.cater-band::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(11,9,8,.25),rgba(11,9,8,.15) 55%,#0b0908)}
+.cater-band .bandtxt{position:absolute;left:var(--pad);bottom:26px;right:var(--pad);z-index:2}
+.cater-band .bandtxt p{margin:0;font-size:9.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent)}
+.cater-band .bandtxt h2{margin:10px 0 0;font-size:clamp(28px,6vw,56px);line-height:1;letter-spacing:-.045em;font-weight:800}
+.cater-band .bandtxt h2 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--accent)}
+.cater-body{padding-top:34px}
+.cater-lead{margin:0 0 32px;font-size:14px;line-height:1.85;color:rgba(246,239,230,.72);max-width:56ch;word-break:keep-all}
+.steps{display:grid;gap:1px;background:rgba(246,239,230,.13);border-block:1px solid rgba(246,239,230,.13)}
+.step{background:#0b0908;padding:20px 2px;display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:start}
+.step b{font-family:var(--disp);font-size:13px;color:var(--accent);letter-spacing:.04em}
+.step h3{margin:0 0 6px;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.step p{margin:0;font-size:12.5px;line-height:1.7;color:rgba(246,239,230,.6);word-break:keep-all}
+.cater-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
+
+/* visit */
+.visit{padding:74px 0 40px;background:linear-gradient(180deg,#0b0908,#12100e)}
+.visit h2{margin:0 0 28px;font-size:clamp(28px,6vw,52px);line-height:1.04;letter-spacing:-.045em;font-weight:800}
+.visit h2 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--accent)}
+.visit-grid{display:grid;gap:12px}
+.vcard{border:1px solid rgba(246,239,230,.13);border-radius:16px;padding:20px;background:rgba(255,255,255,.018)}
+.vcard dt{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.vcard dd{margin:0;font-size:14px;line-height:1.65;color:rgba(246,239,230,.86);word-break:keep-all}
+.vcard dd small{display:block;margin-top:8px;font-size:11.5px;color:var(--muted)}
+.maplinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.maplinks a{font-size:10.5px;letter-spacing:.1em;border:1px solid rgba(246,239,230,.2);border-radius:999px;
+  padding:8px 13px;transition:background .3s,color .3s,border-color .3s}
+.maplinks a:hover{background:var(--ink);color:#140d08;border-color:var(--ink)}
+
+/* footer */
+footer{border-top:1px solid rgba(246,239,230,.1);padding:34px 0 calc(env(safe-area-inset-bottom) + 34px);background:#0b0908}
+.foot{display:flex;flex-direction:column;gap:14px}
+.foot .fbrand{font-family:var(--disp);font-size:clamp(30px,9vw,58px);line-height:.9;letter-spacing:-.01em;color:rgba(246,239,230,.9)}
+.foot .meta-sm{font-size:10.5px;line-height:1.7;color:rgba(246,239,230,.42);letter-spacing:.02em;word-break:keep-all}
+.foot .meta-sm a{border-bottom:1px solid rgba(246,239,230,.28);padding-bottom:1px}
+.foot .demo-note{font-size:10px;letter-spacing:.06em;color:rgba(246,239,230,.3)}
+
+/* ── cart drawer ─────────────────────────────────────── */
+.scrim{position:fixed;inset:0;background:rgba(5,4,3,.62);backdrop-filter:blur(3px);z-index:70;
+  opacity:0;pointer-events:none;transition:opacity .5s var(--ease)}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;left:0;right:0;bottom:0;z-index:80;max-height:88svh;display:flex;flex-direction:column;
+  background:#141010;border-top:1px solid rgba(246,239,230,.16);
+  border-radius:22px 22px 0 0;transform:translateY(calc(100% + 70px));
+  transition:transform .62s var(--ease);box-shadow:0 -30px 60px -20px rgba(0,0,0,.8);
+}
+.drawer.on{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:20px var(--pad) 14px;
+  border-bottom:1px solid rgba(246,239,230,.1)}
+.drawer-head h3{margin:0;font-size:13px;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
+.drawer-head h3 span{color:var(--accent)}
+.drawer-close{width:34px;height:34px;border-radius:50%;border:1px solid rgba(246,239,230,.2);
+  display:grid;place-items:center;transition:background .3s,transform .3s}
+.drawer-close:hover{background:rgba(246,239,230,.1);transform:rotate(90deg)}
+.drawer-body{overflow-y:auto;padding:8px var(--pad);flex:1;-webkit-overflow-scrolling:touch}
+.ci{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:14px 0;
+  border-bottom:1px solid rgba(246,239,230,.08)}
+.ci img{width:56px;height:70px;object-fit:cover;border-radius:8px}
+.ci .nm{font-size:13px;font-weight:700;margin-bottom:3px}
+.ci .pr{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.qty{display:flex;align-items:center;gap:10px;border:1px solid rgba(246,239,230,.16);border-radius:999px;padding:5px 8px}
+.qty button{width:18px;height:18px;display:grid;place-items:center;font-size:14px;line-height:1;color:var(--muted);transition:color .2s}
+.qty button:hover{color:var(--ink)}
+.qty b{font-size:12px;min-width:12px;text-align:center;font-variant-numeric:tabular-nums}
+.empty{padding:44px 0;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.8}
+.drawer-foot{padding:14px var(--pad) calc(env(safe-area-inset-bottom) + 16px);border-top:1px solid rgba(246,239,230,.1)}
+.sum{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.sum span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.sum b{font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.fine{font-size:10px;line-height:1.6;color:rgba(246,239,230,.36);margin:0 0 14px;word-break:keep-all}
+.drawer-foot .btn{width:100%;justify-content:center;padding:15px}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translate(-50%,26px);
+  background:rgba(246,239,230,.95);color:#170f09;padding:11px 18px;border-radius:999px;
+  font-size:11.5px;font-weight:700;letter-spacing:.02em;z-index:90;opacity:0;pointer-events:none;
+  transition:opacity .4s var(--ease),transform .5s var(--ease);box-shadow:0 16px 30px -12px rgba(0,0,0,.6);
+  white-space:nowrap;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* next/prev arrows (desktop) */
+.arrows{position:absolute;right:var(--pad);bottom:calc(50% - 18px);z-index:6;display:none;gap:8px}
+.arrow{width:42px;height:42px;border-radius:50%;border:1px solid rgba(246,239,230,.24);
+  display:grid;place-items:center;background:rgba(11,9,8,.3);backdrop-filter:blur(6px);
+  transition:background .3s,transform .35s var(--ease),border-color .3s}
+.arrow:hover{background:rgba(246,239,230,.92);color:#140d08;border-color:transparent;transform:scale(1.06)}
+
+/* ── desktop ─────────────────────────────────────────── */
+@media (min-width:860px){
+  :root{--pad:44px}
+  .nav{display:flex}
+  .stage{padding-top:calc(env(safe-area-inset-top) + 74px)}
+  .kicker{font-size:10.5px;grid-column:1/-1;align-self:start}
+  .giantwrap{align-items:center;padding-top:0;transform:translateY(-7%)}
+  .hero{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;align-items:end}
+  .giantwrap{position:absolute;inset:0;align-items:center;justify-content:center}
+  .media-wrap{position:absolute;left:auto;right:11%;bottom:11%;transform:none;width:min(29vw,360px)}
+  .meta{grid-column:1;grid-row:2;max-width:430px;padding:0 0 8px var(--pad);gap:14px}
+  .meta h1{font-size:clamp(34px,3.4vw,52px)}
+  .meta .desc{font-size:13.5px}
+  .switcher{grid-column:1/-1;padding:26px var(--pad) 6px;justify-content:flex-start;gap:12px}
+  .thumb{flex:0 0 104px;min-width:104px}
+  .thumb:hover img{opacity:.85;filter:none}
+  .arrows{display:flex;bottom:auto;top:50%;transform:translateY(-50%);right:var(--pad)}
+  .hint{padding-bottom:14px}
+  .story{padding:120px 0 100px}
+  .story-grid{grid-template-columns:1.05fr .95fr;gap:56px;align-items:start}
+  .story-photo{aspect-ratio:3/4;position:sticky;top:90px}
+  .story h2{margin-bottom:56px}
+  .facts{grid-template-columns:repeat(3,1fr)}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  .step{grid-template-columns:1fr;gap:10px;padding:26px 22px}
+  .step h3{font-size:16px}
+  .cater-band{height:min(52vw,520px)}
+  .cater-band .bandtxt{bottom:44px}
+  .visit-grid{grid-template-columns:1.2fr .8fr;gap:16px}
+  .vcard{padding:26px}
+  .foot{flex-direction:row;justify-content:space-between;align-items:flex-end}
+  .foot .meta-sm{max-width:520px}
+  .drawer{left:auto;right:22px;bottom:22px;width:420px;border-radius:20px;max-height:78vh;border:1px solid rgba(246,239,230,.16)}
+  .drawer.on{transform:none}
+}
+@media (min-width:1200px){
+  .giant{font-size:clamp(120px,17vw,300px)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .gch{transform:none;opacity:1}
+  .reveal{opacity:1;transform:none}
+  .line-mask > span{transform:none}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#top" aria-label="아우어베이커리 여의도 한강점">
+    <b>OUR BAKERY</b><span>YEOUIDO · HANGANG</span>
+  </a>
+  <nav class="nav" aria-label="섹션">
+    <a href="#story">Story</a>
+    <a href="#catering">Catering</a>
+    <a href="#visit">Visit</a>
+  </nav>
+  <button class="cartbtn" id="cartBtn" aria-label="데모 장바구니 열기">
+    CART <span class="cnt" id="cartCnt" data-empty="1">0</span>
+  </button>
+</header>
+
+<main id="top">
+  <!-- ── show case ─────────────────────────────────── -->
+  <section class="stage" id="stage" aria-label="시그니처 쇼케이스">
+    <div class="bgs" id="bgs" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="rail" aria-hidden="true">SEOUL · YEOUIDO · 37.52N · 2F</div>
+
+    <div class="hero" id="hero">
+      <div class="kicker">
+        <div><i class="dot"></i><span id="kickerText">OUR SIGNATURE · 01</span></div>
+        <div class="idx"><b id="idxNow">01</b> / <span id="idxAll">04</span></div>
+      </div>
+
+      <div class="giantwrap">
+        <div class="giant" id="giant" aria-hidden="true"></div>
+        <div class="media-wrap" id="mediaWrap">
+          <div class="media-tilt" id="tilt">
+            <div class="media-float">
+              <div class="media" id="media">
+                <img class="shot on" id="shotA" src="assets/dirtychoco.webp" alt="" draggable="false">
+                <img class="shot" id="shotB" src="assets/dirtychoco.webp" alt="" draggable="false">
+                <div class="edge"></div>
+                <div class="media-glow" id="glow"></div>
+              </div>
+              <div class="media-tag" id="tag1">OUR SIGNATURE</div>
+              <div class="media-tag right" id="tag2">YEOUIDO · SEOUL</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="meta" id="meta">
+        <h1><span id="koName">더티초코</span><em id="enName">Dirty Choco</em></h1>
+        <p class="desc" id="desc">진한 초콜릿 페이스트리와 커피의 조합. 아우어베이커리의 이름이 된 한 조각.</p>
+        <div class="row">
+          <div class="price"><span id="priceMain">₩5,800</span><small id="priceSub">SIGNATURE</small></div>
+          <button class="btn solid" id="addBtn">장바구니 담기
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button class="btn" id="nextBtn" aria-label="다음 아이템">NEXT
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="switcher" id="switcher" role="tablist" aria-label="아이템 선택"></div>
+      <div class="hint" id="hint">
+        <svg viewBox="0 0 40 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 6h28M6 6l4-4M6 6l4 4M34 6l-4-4M34 6l-4 4"/></svg>
+        <span>좌우로 넘겨보세요</span>
+      </div>
+
+      <div class="arrows" aria-hidden="false">
+        <button class="arrow" id="prevArrow" aria-label="이전 아이템">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </button>
+        <button class="arrow" id="nextArrow" aria-label="다음 아이템">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── marquee ───────────────────────────────────── -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track" id="marqueeTrack"></div>
+  </div>
+
+  <!-- ── story ─────────────────────────────────────── -->
+  <section class="story" id="story">
+    <div class="wrap">
+      <p class="eyebrow reveal"><b>01</b> The Place</p>
+      <h2 class="reveal">
+        <span class="line-mask"><span>여의나루역 2번 출구,</span></span>
+        <span class="line-mask"><span>핑크 아치 다리를 건너면</span></span>
+        <span class="line-mask"><span><em>유람선 터미널 2층.</em></span></span>
+      </h2>
+
+      <div class="story-grid">
+        <figure class="story-photo reveal" id="storyPhoto">
+          <img src="assets/door.webp" alt="아우어베이커리 여의도 한강점 스테인리스 입구" loading="lazy">
+          <figcaption>2F · Seoul Cruise Terminal</figcaption>
+        </figure>
+        <div class="story-copy reveal">
+          <p>한강공원을 걷다 보면 그냥 지나치기 쉬운 건물. 문을 열면 <strong>66평 통창 홀</strong>이 나옵니다. 마포대교, 유람선, 강 건너 불빛이 한 화면에 들어옵니다.</p>
+          <p>계단식으로 앉은 자리 어디에서도 창이 시야에 들어오고, 해 질 무렵이면 홀 전체가 노을 색으로 바뀝니다. 테이크아웃해서 강변에 앉아도 좋고, 창가에 앉아 한 시간을 보내도 좋습니다.</p>
+          <p class="pull">“겨울엔 더티초코 + 아우어 라떼.”</p>
+          <div class="facts">
+            <div class="fact"><b>66</b><span>평 · Pyeong</span></div>
+            <div class="fact"><b>90+</b><span>석 · Seats</span></div>
+            <div class="fact"><b>2F</b><span>창가 · Window</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── catering ──────────────────────────────────── -->
+  <section class="catering" id="catering">
+    <div class="cater-band">
+      <img src="assets/hall.webp" alt="아우어베이커리 한강점 홀 전경" loading="lazy">
+      <div class="bandtxt reveal">
+        <p>02 — Office Order · Catering</p>
+        <h2>회의실 커피부터<br><em>팀 티타임 디저트까지</em></h2>
+      </div>
+    </div>
+    <div class="wrap cater-body">
+      <p class="cater-lead reveal">인원과 시간을 알려주시면 빵과 음료 구성을 맞춰 제안드립니다. 수량이 많을 때는 픽업 시간에 맞춰 준비해 두고, 전달 방법도 함께 상담합니다.</p>
+      <div class="steps reveal">
+        <div class="step"><b>01</b><div><h3>인원 · 일시 상담</h3><p>몇 명, 언제 필요한지 DM으로 보내주세요. 예산도 함께 알려주시면 맞추기 쉽습니다.</p></div></div>
+        <div class="step"><b>02</b><div><h3>구성 · 수량 제안</h3><p>더티초코·크루아상·페이스트리와 음료를 인원에 맞춰 구성해 드립니다.</p></div></div>
+        <div class="step"><b>03</b><div><h3>픽업 · 전달</h3><p>지정한 시간에 매장에서 수령. 전달이 필요한 경우 일정과 방법을 함께 정합니다.</p></div></div>
+      </div>
+      <div class="cater-cta reveal">
+        <a class="btn solid" href="https://ig.me/m/ourbakery_hangang" target="_blank" rel="noopener">인스타그램 DM 보내기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        <a class="btn" href="https://map.naver.com/p/search/%EC%95%84%EC%9A%B0%EC%96%B4%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC%20%EC%97%AC%EC%9D%98%EB%8F%84%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90%EC%A0%90" target="_blank" rel="noopener">네이버 플레이스</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── visit ─────────────────────────────────────── -->
+  <section class="visit" id="visit">
+    <div class="wrap">
+      <p class="eyebrow reveal"><b>03</b> Visit</p>
+      <h2 class="reveal"><span class="line-mask"><span>한강을 마주한</span></span><span class="line-mask"><span><em>자리로 오세요</em></span></span></h2>
+      <div class="visit-grid reveal">
+        <dl class="vcard" style="margin:0">
+          <dt>Address</dt>
+          <dd>서울 영등포구 여의도한강공원길 231<br>서울크루즈 터미널 2층 204호
+            <small>여의나루역 2번 출구 → 도보 약 5분(356m) → 핑크 아치 다리 건너 2층</small></dd>
+          <div class="maplinks">
+            <a href="https://map.naver.com/p/search/%EC%95%84%EC%9A%B0%EC%96%B4%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC%20%EC%97%AC%EC%9D%98%EB%8F%84%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90%EC%A0%90" target="_blank" rel="noopener">네이버 지도</a>
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=%EC%95%84%EC%9A%B0%EC%96%B4%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC%20%EC%97%AC%EC%9D%98%EB%8F%84%20%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90%EC%A0%90" target="_blank" rel="noopener">구글 지도</a>
+            <a href="https://www.instagram.com/ourbakery_hangang/" target="_blank" rel="noopener">인스타 DM</a>
+          </div>
+        </dl>
+        <dl class="vcard" style="margin:0">
+          <dt>Good to know</dt>
+          <dd>테이크아웃 중심 · 키오스크 주문
+            <small>야외 테라스는 반려견과 함께 이용할 수 있습니다. 주차는 여의도 한강공원 제2주차장(유료)을 이용해 주세요. 운영 시간과 메뉴는 매장 사정에 따라 달라질 수 있습니다.</small></dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap foot">
+      <div>
+        <div class="fbrand">OUR<br>BAKERY</div>
+      </div>
+      <div class="meta-sm">
+        아우어베이커리 여의도 한강점 · 서울 영등포구 여의도한강공원길 231 서울크루즈 터미널 2층 204호<br>
+        Instagram <a href="https://www.instagram.com/ourbakery_hangang/" target="_blank" rel="noopener">@ourbakery_hangang</a>
+        <div class="demo-note" style="margin-top:10px">이 페이지는 매장 소개용 쇼케이스이며, 장바구니는 화면 시연용입니다. 가격·운영 정보는 매장 기준으로 변동될 수 있습니다.</div>
+      </div>
+    </div>
+  </footer>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="drawer-head">
+    <h3 id="drawerTitle">Demo Cart <span id="drawerCount">(0)</span></h3>
+    <button class="drawer-close" id="drawerClose" aria-label="닫기">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot">
+    <div class="sum"><span>Total</span><b id="total">₩0</b></div>
+    <p class="fine">화면 시연용 장바구니입니다. 실제 결제는 이뤄지지 않으며, 주문은 인스타그램 DM 또는 매장에서 도와드립니다.</p>
+    <a class="btn solid" href="https://ig.me/m/ourbakery_hangang" target="_blank" rel="noopener">DM으로 주문 문의하기</a>
+  </div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+  const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const ITEMS = [
+    {
+      id:'dirtychoco', kicker:'OUR SIGNATURE · 01', lines:['DIRTY','CHOCO'], short:'DIRTY',
+      ko:'더티초코', en:'Dirty Choco', tag1:'OUR SIGNATURE', tag2:'YEOUIDO · SEOUL',
+      desc:'진한 초콜릿 페이스트리와 커피의 조합. 아우어베이커리의 이름이 된 한 조각.',
+      price:5800, priceLabel:'5,800원', priceSub:'SIGNATURE',
+      img:'assets/dirtychoco.webp', alt:'더티초코와 아이스 아우어라떼, 창밖으로 한강',
+      c1:'#2b160e', c2:'#84431f', c3:'#120a07', accent:'#f0b072'
+    },
+    {
+      id:'riverade', kicker:'SEASONAL · 02', lines:['RIVER','ADE'], short:'RIVER',
+      ko:'리버 에이드', en:'River Ade', tag1:'ICE · SEASONAL', tag2:'HANGANG VIEW',
+      desc:'한강을 마주하고 마시는 상큼한 한 잔. 겨울에도 유리잔 가득 여름빛.',
+      price:null, priceLabel:'매장 안내', priceSub:'SEASONAL',
+      img:'assets/riverade.webp', alt:'한강을 배경으로 한 리버 에이드',
+      c1:'#0e2b3a', c2:'#b0463f', c3:'#08151c', accent:'#ffb59a'
+    },
+    {
+      id:'bakertable', kicker:'DAILY BAKE · 03', lines:["BAKER'S",'TABLE'], short:'BAKERY',
+      ko:'베이커스 테이블', en:"Baker's Table", tag1:'BAKED DAILY', tag2:'2F · OUR BAKERY',
+      desc:'크루아상부터 페이스트리까지. 진열대 앞에서 오늘의 빵을 고르는 재미.',
+      price:null, priceLabel:'매장 안내', priceSub:'BAKERY',
+      img:'assets/bakertable.webp', alt:'아우어베이커리 빵 진열대',
+      c1:'#2a1a10', c2:'#a86a37', c3:'#140c07', accent:'#ffcf9b'
+    },
+    {
+      id:'hangangview', kicker:'THE VIEW · 04', lines:['HANGANG','VIEW'], short:'VIEW',
+      ko:'한강 뷰', en:'Hangang View', tag1:'66평 · 90석+', tag2:'2F · WINDOW SEATS',
+      desc:'어디에 앉아도 창가. 해 질 무렵이면 이 창이 제일 예뻐요.',
+      price:0, priceLabel:'무료', priceSub:'WITH ANY ORDER',
+      img:'assets/hangangview.webp', alt:'한강이 보이는 매장 창가 좌석',
+      c1:'#121a2b', c2:'#4a5a7d', c3:'#080b12', accent:'#a8c4e8'
+    }
+  ];
+
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+  const won = n => n.toLocaleString('ko-KR') + '원';
+
+  const stage = $('#stage'), hero = $('#hero'), giant = $('#giant'), meta = $('#meta');
+  const shotA = $('#shotA'), shotB = $('#shotB'), bgs = $('#bgs'), switcher = $('#switcher');
+  const koName = $('#koName'), enName = $('#enName'), desc = $('#desc');
+  const priceMain = $('#priceMain'), priceSub = $('#priceSub'), addBtn = $('#addBtn');
+  const kickerText = $('#kickerText'), idxNow = $('#idxNow'), idxAll = $('#idxAll');
+  const tag1 = $('#tag1'), tag2 = $('#tag2'), hint = $('#hint');
+
+  let i = 0, frontIsA = true, busy = false, first = true;
+  idxAll.textContent = String(ITEMS.length).padStart(2,'0');
+
+  /* ── background layers ─────────────────────────── */
+  ITEMS.forEach((it, n) => {
+    const d = document.createElement('div');
+    d.className = 'bg' + (n === 0 ? ' on' : '');
+    d.style.background =
+      `radial-gradient(88% 68% at 72% 12%, ${it.c2} 0%, transparent 58%),` +
+      `radial-gradient(70% 60% at 12% 88%, ${it.c2}33 0%, transparent 60%),` +
+      `linear-gradient(158deg, ${it.c1} 0%, ${it.c3} 100%)`;
+    bgs.appendChild(d);
+  });
+  const bgLayers = $$('.bg', bgs);
+
+  /* ── switcher ──────────────────────────────────── */
+  ITEMS.forEach((it, n) => {
+    const b = document.createElement('button');
+    b.className = 'thumb' + (n === 0 ? ' on' : '');
+    b.type = 'button';
+    b.setAttribute('role','tab');
+    b.setAttribute('aria-selected', n === 0 ? 'true' : 'false');
+    b.setAttribute('aria-label', it.ko + ' 보기');
+    b.innerHTML = `<img src="${it.img}" alt="" loading="lazy"><span>${it.short}</span><i></i>`;
+    b.addEventListener('click', () => go(n));
+    switcher.appendChild(b);
+  });
+  const thumbs = $$('.thumb', switcher);
+
+  /* ── giant type ────────────────────────────────── */
+  function giantLines(it){
+    return it.lines;
+  }
+  function buildGiant(it){
+    giant.innerHTML = giantLines(it).map(line =>
+      `<span class="gline">` + [...line].map(ch =>
+        ch === ' ' ? '<span class="gch sp">&nbsp;</span>' : `<span class="gch">${ch}</span>`
+      ).join('') + `</span>`
+    ).join('');
+  }
+  function fitGiant(it){
+    const lines = giantLines(it);
+    const longest = Math.max(...lines.map(l => l.length));
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    const desktop = window.innerWidth >= 860;
+    const byW = (w * (desktop ? 0.72 : 1.02)) / (0.455 * longest);
+    const byH = desktop ? h * 0.325 : h * 0.265;
+    giant.style.fontSize = Math.max(38, Math.min(byW, byH)) + 'px';
+  }
+  function charsIn(){
+    const chars = $$('.gch', giant);
+    chars.forEach((c, n) => {
+      c.style.transitionDelay = (n * 26) + 'ms';
+      requestAnimationFrame(() => c.classList.add('in'));
+    });
+  }
+  function charsOut(){
+    const chars = $$('.gch', giant).reverse();
+    chars.forEach((c, n) => {
+      c.style.transitionDelay = (n * 16) + 'ms';
+      c.classList.remove('in');
+    });
+  }
+
+  /* ── meta text ─────────────────────────────────── */
+  function renderMeta(it){
+    koName.textContent = it.ko;
+    enName.textContent = it.en;
+    desc.textContent = it.desc;
+    priceMain.textContent = it.priceLabel;
+    priceSub.textContent = it.priceSub;
+    tag1.textContent = it.tag1;
+    tag2.textContent = it.tag2;
+    kickerText.textContent = it.kicker;
+    idxNow.textContent = String(i + 1).padStart(2, '0');
+    const addable = it.price !== null && it.price > 0;
+    addBtn.dataset.mode = addable ? 'add' : 'visit';
+    addBtn.setAttribute('aria-label', addable ? '장바구니에 담기' : '오시는 길 보기');
+    addBtn.firstChild.textContent = addable ? '장바구니 담기' : '오시는 길';
+    stage.style.setProperty('--accent', it.accent);
+    document.documentElement.style.setProperty('--accent', it.accent);
+    shotA.alt = it.alt;
+  }
+
+  /* ── transition ────────────────────────────────── */
+  function swapImage(it){
+    const back = frontIsA ? shotB : shotA;
+    const front = frontIsA ? shotA : shotB;
+    let fired = false;
+    const reveal = () => {
+      if (fired) return; fired = true;
+      back.classList.add('on');
+      front.classList.remove('on');
+      frontIsA = !frontIsA;
+    };
+    if (back.getAttribute('src') === it.img && back.complete){ reveal(); return; }
+    back.onload = reveal;
+    back.onerror = reveal;
+    back.src = it.img;
+    back.alt = it.alt;
+    if (back.complete) requestAnimationFrame(reveal);
+  }
+
+  function go(n, opts = {}){
+    if (busy) return;
+    n = (n + ITEMS.length) % ITEMS.length;
+    if (n === i && !first) return;
+    busy = true;
+    const it = ITEMS[n];
+    const prev = i; i = n;
+
+    hint.classList.add('gone');
+
+    // bg
+    bgLayers.forEach((l, k) => l.classList.toggle('on', k === i));
+    // thumbs
+    thumbs.forEach((t, k) => {
+      t.classList.toggle('on', k === i);
+      t.setAttribute('aria-selected', k === i ? 'true' : 'false');
+    });
+    // image
+    swapImage(it);
+    // type
+    if (!REDUCED){
+      charsOut();
+      setTimeout(() => { buildGiant(it); fitGiant(it); charsIn(); }, 330);
+    } else {
+      buildGiant(it); fitGiant(it); charsIn();
+    }
+    // copy
+    meta.classList.add('out');
+    setTimeout(() => { renderMeta(it); meta.classList.remove('out'); }, 260);
+
+    setTimeout(() => { busy = false; }, REDUCED ? 60 : 760);
+    first = false;
+  }
+
+  /* ── init ──────────────────────────────────────── */
+  ITEMS.forEach(it => { const im = new Image(); im.src = it.img; });
+  buildGiant(ITEMS[0]); fitGiant(ITEMS[0]); renderMeta(ITEMS[0]);
+  requestAnimationFrame(() => setTimeout(charsIn, 120));
+  let lastDesktop = window.innerWidth >= 860;
+  window.addEventListener('resize', () => {
+    const d = window.innerWidth >= 860;
+    if (d !== lastDesktop){ lastDesktop = d; buildGiant(ITEMS[i]); charsIn(); }
+    fitGiant(ITEMS[i]);
+  });
+  window.addEventListener('orientationchange', () => setTimeout(() => fitGiant(ITEMS[i]), 300));
+
+  $('#nextBtn').addEventListener('click', () => go(i + 1));
+  $('#nextArrow').addEventListener('click', () => go(i + 1));
+  $('#prevArrow').addEventListener('click', () => go(i - 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(i + 1);
+    if (e.key === 'ArrowLeft') go(i - 1);
+    if (e.key === 'Escape') closeCart();
+  });
+
+  /* ── swipe ─────────────────────────────────────── */
+  let sx = 0, sy = 0, tracking = false, dragged = false;
+  hero.addEventListener('pointerdown', e => {
+    if (e.target.closest('button, a')) return;
+    tracking = true; dragged = false; sx = e.clientX; sy = e.clientY;
+  });
+  hero.addEventListener('pointermove', e => {
+    if (!tracking) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!dragged && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3){
+      dragged = true;
+      document.getElementById('mediaWrap').style.transition = 'transform .35s var(--ease),opacity .35s';
+      document.getElementById('mediaWrap').style.transform = `translateX(-50%) translateX(${dx * .35}px) rotate(${dx * .02}deg)`;
+    } else if (dragged){
+      const mw = document.getElementById('mediaWrap');
+      mw.style.transform = `translateX(-50%) translateX(${dx * .35}px) rotate(${dx * .02}deg)`;
+    }
+  });
+  function endDrag(e){
+    if (!tracking) return;
+    tracking = false;
+    const mw = document.getElementById('mediaWrap');
+    const dx = (e.clientX || 0) - sx, dy = (e.clientY || 0) - sy;
+    mw.style.transform = '';
+    mw.style.transition = '';
+    if (dragged && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? i + 1 : i - 1);
+    dragged = false;
+  }
+  hero.addEventListener('pointerup', endDrag);
+  hero.addEventListener('pointercancel', endDrag);
+  hero.addEventListener('pointerleave', endDrag);
+
+  /* ── tilt ──────────────────────────────────────── */
+  const tilt = $('#tilt');
+  if (!REDUCED && window.matchMedia('(hover:hover) and (pointer:fine)').matches){
+    stage.addEventListener('mousemove', e => {
+      const r = stage.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - .5;
+      const py = (e.clientY - r.top) / r.height - .5;
+      tilt.style.setProperty('--rx', (-py * 9).toFixed(2) + 'deg');
+      tilt.style.setProperty('--ry', (px * 12).toFixed(2) + 'deg');
+    });
+    stage.addEventListener('mouseleave', () => {
+      tilt.style.setProperty('--rx', '0deg');
+      tilt.style.setProperty('--ry', '0deg');
+    });
+  }
+
+  /* ── scroll effects ────────────────────────────── */
+  const topbar = $('#topbar');
+  let ticking = false;
+  function onScroll(){
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const y = window.scrollY;
+      topbar.classList.toggle('solid', y > 40);
+      const p = Math.min(1, y / Math.max(1, stage.clientHeight));
+      stage.style.setProperty('--p', p.toFixed(3));
+      giant.style.transform = `translateY(${-y * .12}px)`;
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  }, { threshold: .18, rootMargin: '0px 0px -8% 0px' });
+  $$('.reveal').forEach(el => io.observe(el));
+
+  /* ── marquee ───────────────────────────────────── */
+  const words = ['DIRTY CHOCO','RIVER ADE',"BAKER'S TABLE",'HANGANG VIEW','66평 통창','YEOUIDO 2F'];
+  const track = $('#marqueeTrack');
+  const chunk = words.map((w, k) => `<span class="${k % 2 ? 'fill' : ''}">${w}</span>`).join('');
+  track.innerHTML = chunk + chunk;
+
+  /* ── cart ──────────────────────────────────────── */
+  const cart = new Map();
+  const drawer = $('#drawer'), scrim = $('#scrim'), cartCnt = $('#cartCnt');
+  const drawerBody = $('#drawerBody'), totalEl = $('#total'), drawerCount = $('#drawerCount');
+  const toast = $('#toast');
+  let toastT;
+
+  function showToast(msg){
+    if (drawer.classList.contains('on')) return;
+    toast.textContent = msg;
+    toast.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => toast.classList.remove('on'), 1900);
+  }
+  function cartQty(){
+    let q = 0; cart.forEach(v => q += v); return q;
+  }
+  function renderCart(){
+    const q = cartQty();
+    cartCnt.textContent = q;
+    cartCnt.dataset.empty = q ? '0' : '1';
+    drawerCount.textContent = `(${q})`;
+    if (!cart.size){
+      drawerBody.innerHTML = '<div class="empty">아직 담긴 게 없어요.<br>쇼케이스에서 시그니처를 골라 담아보세요.</div>';
+      totalEl.textContent = won(0);
+      return;
+    }
+    let total = 0;
+    drawerBody.innerHTML = [...cart.entries()].map(([id, n]) => {
+      const it = ITEMS.find(x => x.id === id);
+      if (it.price) total += it.price * n;
+      return `<div class="ci">
+        <img src="${it.img}" alt="">
+        <div><div class="nm">${it.ko}</div><div class="pr">${it.priceLabel}${it.price ? ' × ' + n : ' · 가격은 매장 안내'}</div></div>
+        <div class="qty">
+          <button data-act="minus" data-id="${id}" aria-label="수량 줄이기">−</button>
+          <b>${n}</b>
+          <button data-act="plus" data-id="${id}" aria-label="수량 늘리기">+</button>
+        </div>
+      </div>`;
+    }).join('');
+    totalEl.textContent = won(total);
+  }
+  drawerBody.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    const { act, id } = b.dataset;
+    const n = cart.get(id) || 0;
+    if (act === 'plus') cart.set(id, n + 1);
+    if (act === 'minus'){ n <= 1 ? cart.delete(id) : cart.set(id, n - 1); }
+    renderCart();
+  });
+  function openCart(){ drawer.classList.add('on'); scrim.classList.add('on'); document.body.classList.add('locked'); renderCart(); }
+  function closeCart(){ drawer.classList.remove('on'); scrim.classList.remove('on'); document.body.classList.remove('locked'); }
+  $('#cartBtn').addEventListener('click', openCart);
+  $('#drawerClose').addEventListener('click', closeCart);
+  scrim.addEventListener('click', closeCart);
+
+  addBtn.addEventListener('click', () => {
+    const it = ITEMS[i];
+    if (addBtn.dataset.mode === 'visit'){
+      document.getElementById('visit').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' });
+      return;
+    }
+    cart.set(it.id, (cart.get(it.id) || 0) + 1);
+    renderCart();
+    showToast(it.ko + '를 담았어요 · ' + it.priceLabel);
+  });
+
+  renderCart();
+})();
+</script>
+</body>
+</html>
