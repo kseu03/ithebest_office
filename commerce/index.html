@@ -429,7 +429,7 @@ h1{margin-top:20px;font-size:clamp(25px,2.5vw,33px);font-weight:700;letter-spaci
   :root{--top:56px}
   .stockline{display:none}
   .hero{min-height:520px}
-  .hero-word{transform:translateY(-235%)}
+  .hero-word{transform:translateY(-320%)}
   .arc{transform:translateY(-1%)}
   .card-fig{height:clamp(160px,36svh,320px);padding:8%}
   .hero-foot{bottom:24px;grid-template-columns:1fr;gap:14px;align-items:stretch}
@@ -783,8 +783,8 @@ h1{margin-top:20px;font-size:clamp(25px,2.5vw,33px);font-weight:700;letter-spaci
   }
   function fitWord(word){
     const W = heroStage.clientWidth || window.innerWidth;
-    const cap = W < 700 ? W * 0.40 : W * 0.245;
-    const fs = Math.min(cap, W / (word.length * 0.76));
+    const cap = W < 700 ? W * 0.42 : W * 0.245;
+    const fs = Math.min(cap, W / (word.length * (W < 700 ? 0.70 : 0.76)));
     heroWord.style.setProperty("--fs", fs.toFixed(1) + "px");
   }
 
