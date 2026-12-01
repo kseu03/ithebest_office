@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UCASA — Work Jacket 01 | 2026 Winter</title>
+<meta name="description" content="UCASA 2026 윈터 컬렉션. 워크 자켓 ZJ-001부터 헤비웨이트 후드, 와이드 카고, 워시드 볼캡, 나일론 크로스 백까지 다섯 개의 제품.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="UCASA — 2026 Winter Collection">
+<meta property="og:description" content="다섯 개의 옷, 하나의 옷장. UCASA 2026 윈터 컬렉션.">
+<meta property="og:image" content="https://kseu03.github.io/ithebest_office/ucasa/assets/01.webp">
+<meta property="og:url" content="https://kseu03.github.io/ithebest_office/ucasa/">
+<link rel="canonical" href="https://kseu03.github.io/ithebest_office/ucasa/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141414'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='%23fff' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/01.webp" as="image">
+<style>
+:root{
+  --ink:#141414;
+  --ink-soft:#4E4C47;
+  --muted:#8B8880;
+  --paper:#FFFFFF;
+  --sand:#F6F5F1;
+  --line:#E3E1DA;
+  --line-strong:#CFCCC3;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --serif:'Instrument Serif', 'Times New Roman', serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Pretendard','Malgun Gothic',system-ui,sans-serif;
+  --top:72px;
+  --pad:clamp(20px,4vw,64px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:14px;line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  font-feature-settings:"ss01" on;
+}
+body.locked{overflow:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+::selection{background:var(--ink);color:#fff}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+
+/* ── header ─────────────────────────────────────────── */
+.top{
+  position:fixed;inset:0 0 auto 0;height:var(--top);z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--pad);
+  background:rgba(255,255,255,.92);
+  -webkit-backdrop-filter:saturate(1.4) blur(10px);
+  backdrop-filter:saturate(1.4) blur(10px);
+  border-bottom:1px solid transparent;
+  transition:border-color .3s ease;
+}
+.top.scrolled{border-bottom-color:var(--line)}
+.burger{width:26px;height:22px;position:relative;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.burger i{display:block;height:1px;width:22px;background:var(--ink);transition:transform .45s var(--ease),opacity .25s ease,width .45s var(--ease)}
+.burger:hover i:nth-child(2){width:15px}
+.logo{
+  position:absolute;left:50%;transform:translateX(-50%);
+  font-size:13px;letter-spacing:.42em;text-indent:.42em;font-weight:500;
+}
+.top-right{display:flex;align-items:center;gap:22px}
+.top-note{font-size:9px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase}
+.cart-open{
+  display:flex;align-items:center;gap:7px;
+  font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+}
+.cart-open span{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:17px;height:17px;padding:0 4px;border:1px solid var(--line-strong);
+  font-size:9px;letter-spacing:0;color:var(--ink);
+  transition:background .3s,color .3s,border-color .3s;
+}
+.cart-open span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ── stage / product view ───────────────────────────── */
+.stage{position:relative;padding-top:var(--top);min-height:100vh}
+.view{
+  display:grid;grid-template-columns:minmax(340px,41%) 1fr;
+  align-items:start;width:100%;
+  transition:opacity .6s var(--ease), transform .6s var(--ease);
+  will-change:transform,opacity;
+}
+.view.is-entering{opacity:0;transform:translate3d(var(--enter-x,0),16px,0)}
+.view.is-leaving{opacity:0;transform:translate3d(var(--leave-x,0),-12px,0);position:absolute;inset:var(--top) 0 auto 0;pointer-events:none}
+
+/* media */
+.media{
+  position:sticky;top:var(--top);
+  height:calc(100vh - var(--top));min-height:520px;
+  background:#FFFFFF;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+  border-right:1px solid var(--line);
+}
+.media figure{
+  margin:0;width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  padding:6.5% 7% 8%;
+}
+.media img{
+  width:100%;height:100%;object-fit:contain;
+  animation:imgIn 1.1s var(--ease) both;
+}
+@keyframes imgIn{from{opacity:0;transform:scale(1.028)}to{opacity:1;transform:none}}
+.vnum{
+  position:absolute;top:clamp(8px,2vw,26px);left:clamp(14px,2.4vw,34px);
+  font-family:var(--serif);font-size:clamp(76px,9vw,148px);line-height:.8;
+  color:transparent;-webkit-text-stroke:.8px #BCB8AD;
+  letter-spacing:-.04em;pointer-events:none;user-select:none;z-index:3;
+}
+.vcount{
+  position:absolute;right:clamp(14px,2.4vw,30px);bottom:clamp(16px,2.4vw,28px);
+  font-size:9px;letter-spacing:.26em;color:var(--muted);
+}
+.vside{
+  position:absolute;right:clamp(10px,1.8vw,20px);top:50%;transform:translateY(-50%);
+  writing-mode:vertical-rl;font-size:8.5px;letter-spacing:.34em;text-transform:uppercase;
+  color:#A8A49A;pointer-events:none;
+}
+
+/* info */
+.info{
+  padding:clamp(34px,5vw,64px) var(--pad) clamp(56px,7vw,96px);
+  max-width:640px;
+}
+.eyebrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+.eyebrow .new{
+  display:inline-block;border:1px solid var(--ink);padding:3px 7px 2px;
+  font-size:8.5px;letter-spacing:.24em;line-height:1;
+}
+.eyebrow .cat{font-size:9px;letter-spacing:.26em;color:var(--muted);text-transform:uppercase}
+.eyebrow .code{font-size:9px;letter-spacing:.16em;color:var(--muted);margin-left:auto}
+h1{
+  font-size:clamp(30px,3.2vw,42px);font-weight:500;letter-spacing:-.03em;line-height:1.24;
+}
+.en{
+  display:block;margin-top:6px;font-family:var(--serif);font-style:italic;
+  font-size:clamp(19px,1.8vw,24px);color:#7E7B72;letter-spacing:0;
+}
+.lede{margin-top:20px;font-size:13.5px;line-height:1.95;color:var(--ink-soft);max-width:38ch}
+.rule{height:1px;background:var(--line);margin:30px 0}
+.price{font-size:15px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+
+.opt{margin-top:26px}
+.opt-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:11px}
+.opt-head dt,.opt-head span:first-child{font-size:9px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
+.opt-head .val{font-size:11px;color:var(--ink-soft);letter-spacing:.02em}
+.swatches{display:flex;gap:11px}
+.sw{
+  width:23px;height:23px;border-radius:50%;border:1px solid rgba(0,0,0,.16);
+  position:relative;transition:box-shadow .25s ease;
+}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 1px #fff,0 0 0 2px var(--ink)}
+.sizes{display:flex;flex-wrap:wrap;gap:6px}
+.sz{
+  min-width:46px;height:38px;padding:0 12px;border:1px solid var(--line-strong);
+  font-size:11.5px;letter-spacing:.06em;color:var(--ink-soft);
+  transition:background .25s var(--ease),color .25s,border-color .25s;
+}
+.sz:hover{border-color:var(--ink)}
+.sz[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.buy{display:flex;gap:8px;margin-top:34px}
+.qty{display:flex;align-items:center;border:1px solid var(--line-strong);height:54px;flex:0 0 auto}
+.qty button{width:38px;height:100%;font-size:15px;color:var(--ink-soft);transition:color .2s}
+.qty button:hover{color:var(--ink)}
+.qty button:disabled{opacity:.28;cursor:default}
+.qty output{width:26px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+.add{
+  flex:1;height:54px;background:var(--ink);color:#fff;
+  font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;
+  transition:background .3s var(--ease),letter-spacing .3s var(--ease);
+}
+.add:hover{background:#2C2C2C;letter-spacing:.26em}
+.add:active{transform:translateY(1px)}
+.ship{
+  margin-top:12px;font-size:10px;letter-spacing:.04em;color:var(--muted);
+}
+
+/* details */
+.detail{margin-top:38px;border-top:1px solid var(--line)}
+.detail details{border-bottom:1px solid var(--line)}
+.detail summary{
+  list-style:none;cursor:pointer;padding:16px 0;
+  font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.detail summary::-webkit-details-marker{display:none}
+.detail summary span{position:relative;width:11px;height:11px;flex:0 0 auto}
+.detail summary span::before,.detail summary span::after{
+  content:"";position:absolute;background:var(--ink-soft);transition:transform .35s var(--ease),opacity .3s;
+}
+.detail summary span::before{left:0;top:5px;width:11px;height:1px}
+.detail summary span::after{left:5px;top:0;width:1px;height:11px}
+.detail details[open] summary span::after{transform:rotate(90deg);opacity:0}
+.detail .dbody{padding:2px 0 20px;font-size:12.5px;color:var(--ink-soft);line-height:1.9}
+.spec{width:100%;border-collapse:collapse;font-size:11.5px}
+.spec th{
+  text-align:left;font-weight:400;color:var(--muted);padding:7px 0;width:34%;vertical-align:top;
+  letter-spacing:.04em;
+}
+.spec td{padding:7px 0;color:var(--ink-soft);vertical-align:top}
+.footnote{
+  margin-top:44px;padding-top:18px;border-top:1px solid var(--line);
+  font-size:9.5px;letter-spacing:.02em;color:#A8A49A;line-height:1.9;
+}
+.footnote b{font-weight:500;color:var(--muted);letter-spacing:.18em;font-size:9px}
+
+/* ── menu overlay ───────────────────────────────────── */
+.menu{
+  position:fixed;inset:0;z-index:80;background:var(--sand);
+  opacity:0;visibility:hidden;
+  transition:opacity .5s var(--ease),visibility .5s;
+  display:flex;flex-direction:column;
+}
+.menu.open{opacity:1;visibility:visible}
+.menu-top{
+  height:var(--top);flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--pad);border-bottom:1px solid transparent;position:relative;
+}
+.menu.open .menu-top{border-bottom-color:var(--line)}
+.menu-close{font-size:10px;letter-spacing:.24em;text-transform:uppercase;display:flex;align-items:center;gap:9px}
+.menu-close .x{position:relative;width:11px;height:11px;display:block;flex:0 0 auto}
+.menu-close .x::before,.menu-close .x::after{content:"";position:absolute;top:5px;left:0;width:11px;height:1px;background:var(--ink);display:block}
+.menu-close .x::before{transform:rotate(45deg)}
+.menu-close .x::after{transform:rotate(-45deg)}
+.menu-body{flex:1;display:grid;grid-template-columns:minmax(260px,34%) 1fr;min-height:0}
+.menu-aside{
+  padding:clamp(28px,4vw,56px) var(--pad);
+  display:flex;flex-direction:column;justify-content:space-between;
+  border-right:1px solid var(--line);
+}
+.menu-aside .serif{font-family:var(--serif);font-size:clamp(28px,3vw,40px);line-height:1.18;letter-spacing:-.01em}
+.menu-aside .serif em{font-style:italic;color:#8E8A7F}
+.menu-aside .blurb{margin-top:22px;font-size:12px;line-height:1.95;color:var(--muted);max-width:26ch}
+.menu-aside-foot{display:flex;justify-content:space-between;font-size:8.5px;letter-spacing:.24em;color:#A8A49A;text-transform:uppercase;padding-top:26px}
+.menu-list{overflow-y:auto;padding:0 var(--pad);display:flex;flex-direction:column;justify-content:center}
+.m-row{
+  display:grid;grid-template-columns:52px 1fr auto;align-items:baseline;gap:18px;
+  padding:clamp(15px,2.3vh,25px) 0;border-bottom:1px solid var(--line);
+  text-align:left;opacity:0;transform:translateY(16px);
+  transition:opacity .6s var(--ease),transform .6s var(--ease),padding-left .4s var(--ease);
+  position:relative;
+}
+.m-row:first-child{border-top:1px solid var(--line)}
+.menu.open .m-row{opacity:1;transform:none}
+.m-row:hover{padding-left:10px}
+.m-no{font-family:var(--serif);font-size:26px;color:#A8A49A;line-height:1;transition:color .3s}
+.m-name{font-size:clamp(19px,2vw,26px);letter-spacing:-.02em;font-weight:500}
+.m-name em{font-family:var(--serif);font-style:italic;font-weight:400;font-size:.72em;color:#8E8A7F;margin-left:10px;letter-spacing:0}
+.m-price{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.m-row[aria-current="true"] .m-no{color:var(--ink)}
+.m-row[aria-current="true"] .m-name::after{content:"— NOW";font-family:var(--sans);font-size:8px;letter-spacing:.24em;color:var(--muted);margin-left:12px;vertical-align:middle}
+.m-row:hover .m-no{color:var(--ink)}
+
+/* ── cart ───────────────────────────────────────────── */
+.overlay{
+  position:fixed;inset:0;background:rgba(20,20,20,.28);z-index:85;
+  opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility .45s;
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+}
+.overlay.on{opacity:1;visibility:visible}
+.cart{
+  position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);z-index:90;
+  background:var(--paper);display:flex;flex-direction:column;
+  transform:translateX(101%);transition:transform .55s var(--ease);
+  box-shadow:-1px 0 0 var(--line);
+}
+.cart.open{transform:none}
+.cart-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 26px;height:var(--top);border-bottom:1px solid var(--line);flex:0 0 auto;
+}
+.cart-head h2{font-size:10px;letter-spacing:.26em;font-weight:500;text-transform:uppercase}
+.cart-head button{font-size:9px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
+.demo-note{
+  margin:0;padding:13px 26px;background:var(--sand);border-bottom:1px solid var(--line);
+  font-size:10.5px;letter-spacing:.02em;color:#7A776E;line-height:1.65;flex:0 0 auto;
+}
+.cart-items{flex:1;overflow-y:auto;padding:0 26px}
+.citem{display:grid;grid-template-columns:64px 1fr;gap:14px;padding:20px 0;border-bottom:1px solid var(--line);position:relative}
+.citem img{width:64px;height:78px;object-fit:cover;background:var(--sand)}
+.citem h3{font-size:12.5px;font-weight:500;letter-spacing:-.01em;padding-right:18px}
+.citem .opt-line{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.02em}
+.citem .line2{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
+.citem .p{font-size:11.5px;font-variant-numeric:tabular-nums}
+.cq{display:flex;align-items:center;border:1px solid var(--line);height:26px}
+.cq button{width:24px;height:100%;font-size:12px;color:var(--muted)}
+.cq button:hover{color:var(--ink)}
+.cq span{min-width:20px;text-align:center;font-size:10.5px;font-variant-numeric:tabular-nums}
+.crem{position:absolute;top:20px;right:0;font-size:14px;color:#B4B0A6;line-height:1;padding:2px 4px}
+.crem:hover{color:var(--ink)}
+.cart-empty{padding:60px 0;text-align:center}
+.cart-empty p{font-size:11px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.cart-empty button{margin-top:18px;font-size:10.5px;letter-spacing:.2em;border-bottom:1px solid var(--ink);padding-bottom:3px;text-transform:uppercase}
+.cart-foot{flex:0 0 auto;border-top:1px solid var(--line);padding:20px 26px calc(20px + env(safe-area-inset-bottom))}
+.sum{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sum b{font-size:15px;color:var(--ink);font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
+.checkout{
+  width:100%;height:52px;margin-top:16px;background:var(--ink);color:#fff;
+  font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;transition:background .3s;
+}
+.checkout:hover{background:#2C2C2C}
+.checkout[disabled]{background:#C9C6BE;cursor:default}
+.cart-msg{min-height:16px;margin-top:10px;font-size:10px;color:var(--muted);text-align:center;letter-spacing:.02em}
+
+/* ── mobile buy bar ─────────────────────────────────── */
+.mbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;
+  align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.96);border-top:1px solid var(--line);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.mbar .mp{font-size:13px;letter-spacing:.02em;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.mbar button{
+  flex:1;height:46px;background:var(--ink);color:#fff;
+  font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+}
+
+/* ── responsive ─────────────────────────────────────── */
+@media (max-width:1000px){
+  :root{--top:60px}
+  .view{grid-template-columns:1fr}
+  .media{position:relative;top:0;height:auto;aspect-ratio:1/1;min-height:0;width:100%}
+  .media figure{padding:9% 10% 11%}
+  .vnum{top:6px;left:12px;font-size:clamp(56px,16vw,96px)}
+  .vside{display:none}
+  .vcount{bottom:14px;right:16px}
+  .info{max-width:none;padding:26px 20px 108px}
+  .eyebrow{margin-bottom:18px;gap:10px}
+  .eyebrow .code{margin-left:0}
+  .top-note{display:none}
+  .vnum{font-size:clamp(52px,15vw,84px)}
+  h1{font-size:27px}
+  .en{font-size:18px}
+  .lede{margin-top:14px;font-size:13px}
+  .rule{margin:24px 0}
+  .buy{display:none}
+  .mbar{display:flex}
+  .menu-body{grid-template-columns:1fr}
+  .menu-aside{border-right:0;border-bottom:1px solid var(--line);padding:24px 20px 22px;min-height:0}
+  .menu-aside .serif{font-size:26px}
+  .menu-aside .blurb{display:none}
+  .menu-aside-foot{padding-top:18px;display:none}
+  .menu-list{padding:0 20px;justify-content:flex-start;padding-bottom:30px}
+  .m-row{grid-template-columns:38px 1fr auto;gap:12px;padding:16px 0}
+  .m-no{font-size:20px}
+  .m-name{font-size:18px}
+  .m-name em{display:block;margin-left:0;font-size:14px;margin-top:2px}
+  .m-price{font-size:10px}
+  .cart{width:100%;max-width:440px}
+  .detail{margin-top:30px}
+}
+@media (max-width:380px){
+  .m-price{display:none}
+  .m-row{grid-template-columns:34px 1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <button class="burger" id="burger" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu">
+    <i></i><i></i><i></i>
+  </button>
+  <a class="logo" href="#01" id="logo">UCASA</a>
+  <div class="top-right">
+    <span class="top-note">Seoul</span>
+    <button class="cart-open" id="cartOpen" aria-label="장바구니 열기">Cart <span id="cartCount">0</span></button>
+  </div>
+</header>
+
+<main class="stage" id="stage" aria-live="polite"></main>
+
+<div class="mbar" id="mbar" hidden>
+  <span class="mp" id="mbarPrice">₩0</span>
+  <button id="mbarAdd">장바구니 담기</button>
+</div>
+
+<!-- menu -->
+<div class="menu" id="menu" aria-hidden="true" role="dialog" aria-modal="true" aria-label="컬렉션 메뉴">
+  <div class="menu-top">
+    <button class="menu-close" id="menuClose"><span class="x"></span>Close</button>
+    <span class="logo">UCASA</span>
+    <span class="top-note">Index</span>
+  </div>
+  <div class="menu-body">
+    <div class="menu-aside">
+      <div>
+        <p class="serif">Five pieces,<br><em>one wardrobe.</em></p>
+        <p class="blurb">2026 윈터. 매일 손이 가는 다섯 개의 옷만 남겼습니다. 좋은 원단, 조용한 색, 오래 입는 실루엣.</p>
+      </div>
+      <div class="menu-aside-foot"><span>Winter 2026</span><span>Seoul, KR</span></div>
+    </div>
+    <nav class="menu-list" id="menuList" aria-label="제품 목록"></nav>
+  </div>
+</div>
+
+<!-- cart -->
+<div class="overlay" id="overlay"></div>
+<aside class="cart" id="cart" aria-hidden="true" aria-label="장바구니">
+  <div class="cart-head">
+    <h2>Cart</h2>
+    <button id="cartClose" aria-label="장바구니 닫기">Close</button>
+  </div>
+  <p class="demo-note">시연용 데모 장바구니입니다. 실제 주문·결제는 진행되지 않으며, 담긴 내용은 이 브라우저에만 저장됩니다.</p>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot">
+    <div class="sum"><span>Subtotal</span><b id="cartTotal">₩0</b></div>
+    <button class="checkout" id="checkout">결제 진행 (데모)</button>
+    <p class="cart-msg" id="cartMsg"></p>
+  </div>
+</aside>
+
+<noscript><p style="padding:120px 24px;text-align:center;font-size:13px">이 페이지는 JavaScript가 필요합니다.</p></noscript>
+
+<script>
+(function(){
+  "use strict";
+
+  const IMG = "assets/";
+  const PRODUCTS = [
+    {
+      id:"01", name:"워크 자켓", en:"Work Jacket", cat:"Outerwear", code:"ZJ-001", isNew:true,
+      price:389000,
+      desc:"가벼운 3레이어 테크니컬 트윌에 스탠드 카라와 리브 밴딩을 더했습니다. 어깨선을 따라 떨어지는 레글런 커팅으로 안에 무엇을 입어도 실루엣이 무너지지 않습니다.",
+      colors:[{name:"아이보리",hex:"#E6E0D4"},{name:"미드나잇",hex:"#1E222A"},{name:"세이지",hex:"#8C8F80"}],
+      sizes:["S","M","L","XL"],
+      spec:[["소재","겉감 폴리에스터 68% · 울 29% · 폴리우레탄 3%"],["안감","폴리에스터 100%"],["지퍼","YKK 2-way"],["핏","레귤러 · 스탠드 카라"],["제조","대한민국"],["세탁","드라이클리닝"]]
+    },
+    {
+      id:"02", name:"헤비웨이트 박스 후드", en:"Heavyweight Box Hood", cat:"Knitwear", code:"HD-014", isNew:false,
+      price:169000,
+      desc:"720g 프렌치 테리. 두 겹으로 겹친 후드와 드롭 숄더로 몸을 감싸는 박스 실루엣을 만들었습니다. 세탁을 거듭할수록 표면이 부드러워집니다.",
+      colors:[{name:"스톤",hex:"#A39D94"},{name:"워시드 블랙",hex:"#2B2B29"},{name:"오프 화이트",hex:"#EDEAE3"}],
+      sizes:["S","M","L","XL"],
+      spec:[["소재","코튼 100% · 720g 프렌치 테리"],["핏","박스 오버핏 · 드롭 숄더"],["디테일","더블 레이어 후드 · 캥거루 포켓"],["제조","대한민국"],["세탁","찬물 단독 세탁 · 건조기 사용 금지"]]
+    },
+    {
+      id:"03", name:"와이드 카고 팬츠", en:"Wide Cargo Trousers", cat:"Trousers", code:"PT-009", isNew:false,
+      price:198000,
+      desc:"울 블렌드 트윌로 만든 하이웨이스트 와이드 팬츠. 허벅지의 플랩 카고 포켓은 두께를 더하지 않도록 안쪽으로 접어 마감했습니다.",
+      colors:[{name:"차콜",hex:"#3A3A38"},{name:"샌드",hex:"#C4B49C"}],
+      sizes:["28","30","32","34"],
+      spec:[["소재","울 52% · 폴리에스터 46% · 폴리우레탄 2%"],["핏","하이웨이스트 · 와이드 스트레이트"],["디테일","플랩 카고 포켓 · 히든 훅"],["제조","대한민국"],["세탁","드라이클리닝"]]
+    },
+    {
+      id:"04", name:"워시드 볼캡", en:"Washed Ball Cap", cat:"Accessories", code:"AC-021", isNew:false,
+      price:59000,
+      desc:"가먼트 다이 코튼 트윌로 한 장씩 염색했습니다. 빳빳하지 않은 크라운과 살짝 휜 브림, 뒤쪽 브라스 버클까지 오래 쓸 수 있는 마감만 남겼습니다.",
+      colors:[{name:"샌드",hex:"#C9B99F"},{name:"블랙",hex:"#1C1C1B"}],
+      sizes:["FREE"],
+      spec:[["소재","코튼 트윌 100% · 가먼트 다이"],["사이즈","FREE · 둘레 57–61cm 조절"],["디테일","브라스 버클 · 6패널"],["제조","대한민국"],["세탁","손세탁 · 그늘 건조"]]
+    },
+    {
+      id:"05", name:"나일론 크로스 백", en:"Nylon Cross Bag", cat:"Bags", code:"BG-003", isNew:false,
+      price:129000,
+      desc:"420D 나일론 한 겹으로 가볍게. 지퍼 하나와 안쪽 포켓 하나면 하루에 필요한 것은 충분합니다. 스트랩은 110cm까지 조절됩니다.",
+      colors:[{name:"블랙",hex:"#141414"},{name:"올리브",hex:"#4E5145"}],
+      sizes:["ONE SIZE"],
+      spec:[["소재","나일론 420D · 안감 폴리에스터"],["크기","W22 × H26 × D7 cm"],["스트랩","최대 110cm 조절"],["제조","베트남"],["세탁","중성세제 손세탁"]]
+    }
+  ];
+
+  const byId = {};
+  PRODUCTS.forEach(p => byId[p.id] = p);
+  const ORDER = PRODUCTS.map(p => p.id);
+  const won = n => "₩" + n.toLocaleString("ko-KR");
+
+  /* ── state ── */
+  const CART_KEY = "ucasa_cart_v1";
+  let cart = [];
+  try { cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]") || []; } catch(e){ cart = []; }
+  if(!Array.isArray(cart)) cart = [];
+  let currentId = null;
+  let isAnimating = false;
+
+  const $ = s => document.querySelector(s);
+  const stage = $("#stage");
+  const menu = $("#menu");
+  const menuList = $("#menuList");
+  const burger = $("#burger");
+  const cartEl = $("#cart");
+  const overlay = $("#overlay");
+  const cartItemsEl = $("#cartItems");
+  const cartTotalEl = $("#cartTotal");
+  const cartCountEl = $("#cartCount");
+  const mbar = $("#mbar");
+  const mbarPrice = $("#mbarPrice");
+
+  /* ── menu list ── */
+  menuList.innerHTML = PRODUCTS.map(p => `
+    <button class="m-row" data-id="${p.id}" style="transition-delay:${0.06 + ORDER.indexOf(p.id)*0.045}s">
+      <span class="m-no">${p.id}</span>
+      <span class="m-name">${p.name}<em>${p.en}</em></span>
+      <span class="m-price">${won(p.price)}</span>
+    </button>`).join("");
+
+  /* ── product view markup ── */
+  function viewHTML(p){
+    const swatches = p.colors.map((c,i) => `
+      <button class="sw" data-color="${c.name}" title="${c.name}" aria-label="${c.name}" aria-pressed="${i===0}" style="background:${c.hex}"></button>`).join("");
+    const sizes = p.sizes.map((s,i) => `
+      <button class="sz" data-size="${s}" aria-pressed="${i===0}">${s}</button>`).join("");
+    const specs = p.spec.map(([k,v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join("");
+
+    return `
+    <article class="view" data-id="${p.id}">
+      <div class="media">
+        <span class="vnum" aria-hidden="true">${p.id}</span>
+        <figure><img src="${IMG}${p.id}.webp" alt="${p.name} 제품 이미지" width="1254" height="1254" fetchpriority="high"></figure>
+        <span class="vside">UCASA — Winter 2026</span>
+        <span class="vcount">${p.id} / 05</span>
+      </div>
+      <div class="info">
+        <div class="eyebrow">
+          ${p.isNew ? '<span class="new">New</span>' : ''}
+          <span class="cat">${p.cat}</span>
+          <span class="code">${p.code}</span>
+        </div>
+        <h1>${p.name}<span class="en">${p.en}</span></h1>
+        <p class="lede">${p.desc}</p>
+        <div class="rule"></div>
+        <p class="price">${won(p.price)}</p>
+
+        <dl class="opt">
+          <div class="opt-head"><dt>색상</dt><span class="val" data-role="colorLabel">${p.colors[0].name}</span></div>
+          <div class="swatches" role="group" aria-label="색상 선택">${swatches}</div>
+        </dl>
+
+        <dl class="opt">
+          <div class="opt-head"><dt>사이즈</dt><span class="val" data-role="sizeLabel">${p.sizes[0]}</span></div>
+          <div class="sizes" role="group" aria-label="사이즈 선택">${sizes}</div>
+        </dl>
+
+        <div class="buy">
+          <div class="qty">
+            <button type="button" data-role="minus" aria-label="수량 줄이기" disabled>−</button>
+            <output data-role="qty" aria-live="polite">1</output>
+            <button type="button" data-role="plus" aria-label="수량 늘리기">+</button>
+          </div>
+          <button class="add" data-role="add">장바구니 담기</button>
+        </div>
+        <p class="ship">5만원 이상 무료 배송 · 영업일 기준 2–3일 출고</p>
+
+        <div class="detail">
+          <details open>
+            <summary>제품 상세 <span></span></summary>
+            <div class="dbody">
+              <table class="spec"><tbody>${specs}</tbody></table>
+            </div>
+          </details>
+          <details>
+            <summary>배송 · 교환 <span></span></summary>
+            <div class="dbody">오후 2시 이전 결제 건은 당일 출고됩니다. 수령 후 7일 이내 미착용 상태에 한해 교환·반품이 가능하며, 왕복 배송비는 고객 부담입니다.</div>
+          </details>
+          <details>
+            <summary>사이즈 안내 <span></span></summary>
+            <div class="dbody">${p.sizes.length > 1 ? p.sizes.join(" · ") : "ONE SIZE"} 구성입니다. 평소 착용 사이즈를 권장하며, 여유 있는 실루엣을 원하시면 한 사이즈 크게 선택하세요.</div>
+          </details>
+        </div>
+
+        <p class="footnote"><b>UCASA</b><br>본 페이지는 브랜드 프레젠테이션을 위한 데모 스토어입니다. 실제 결제와 배송은 이루어지지 않습니다.</p>
+      </div>
+    </article>`;
+  }
+
+  /* ── interaction inside view ── */
+  function bindView(el, p){
+    const colorLabel = el.querySelector('[data-role="colorLabel"]');
+    const sizeLabel = el.querySelector('[data-role="sizeLabel"]');
+    const qtyOut = el.querySelector('[data-role="qty"]');
+    const minus = el.querySelector('[data-role="minus"]');
+    const plus = el.querySelector('[data-role="plus"]');
+    let qty = 1;
+
+    el.querySelectorAll(".sw").forEach(sw => {
+      sw.addEventListener("click", () => {
+        el.querySelectorAll(".sw").forEach(s => s.setAttribute("aria-pressed","false"));
+        sw.setAttribute("aria-pressed","true");
+        colorLabel.textContent = sw.dataset.color;
+      });
+    });
+    el.querySelectorAll(".sz").forEach(sz => {
+      sz.addEventListener("click", () => {
+        el.querySelectorAll(".sz").forEach(s => s.setAttribute("aria-pressed","false"));
+        sz.setAttribute("aria-pressed","true");
+        sizeLabel.textContent = sz.dataset.size;
+      });
+    });
+    function syncQty(){
+      qtyOut.textContent = qty;
+      minus.disabled = qty <= 1;
+      plus.disabled = qty >= 9;
+    }
+    minus.addEventListener("click", () => { if(qty > 1){ qty--; syncQty(); }});
+    plus.addEventListener("click", () => { if(qty < 9){ qty++; syncQty(); }});
+
+    el.querySelector('[data-role="add"]').addEventListener("click", () => {
+      const color = el.querySelector('.sw[aria-pressed="true"]').dataset.color;
+      const size = el.querySelector('.sz[aria-pressed="true"]').dataset.size;
+      addToCart(p, color, size, qty);
+    });
+    syncQty();
+    mbarPrice.textContent = won(p.price);
+  }
+
+  /* ── routing / render ── */
+  function render(id, dir, push){
+    const p = byId[id];
+    if(!p) return;
+    if(id === currentId && stage.querySelector(".view")) return;
+
+    const el = document.createElement("div");
+    el.innerHTML = viewHTML(p).trim();
+    const view = el.firstElementChild;
+
+    view.style.setProperty("--enter-x", (dir * 26) + "px");
+    view.classList.add("is-entering");
+
+    const old = stage.querySelector(".view");
+    if(old){
+      old.style.setProperty("--leave-x", (dir * -22) + "px");
+      old.classList.add("is-leaving");
+      setTimeout(() => old.remove(), 700);
+    }
+    stage.appendChild(view);
+    bindView(view, p);
+
+    requestAnimationFrame(() => requestAnimationFrame(() => view.classList.remove("is-entering")));
+
+    currentId = id;
+    document.title = `UCASA — ${p.name} ${p.id} | 2026 Winter`;
+    window.scrollTo(0, 0);
+    if(push){
+      const url = "#" + id;
+      if(location.hash !== url) history.pushState({id}, "", url);
+    }
+    menuList.querySelectorAll(".m-row").forEach(r => {
+      r.setAttribute("aria-current", r.dataset.id === id ? "true" : "false");
+    });
+    document.querySelectorAll(".m-row").forEach(r => r.classList.remove("sel"));
+
+    // preload next / prev
+    const i = ORDER.indexOf(id);
+    [ORDER[(i+1)%ORDER.length], ORDER[(i-1+ORDER.length)%ORDER.length]].forEach(nid => {
+      const im = new Image(); im.src = IMG + nid + ".webp";
+    });
+  }
+
+  function goTo(id, dir){
+    if(!byId[id]) return;
+    if(id === currentId) return;
+    const cur = ORDER.indexOf(currentId ?? "01");
+    const next = ORDER.indexOf(id);
+    if(!dir) dir = next > cur ? 1 : -1;
+    render(id, dir, true);
+  }
+
+  /* ── menu ── */
+  let menuOpen = false;
+  function openMenu(){
+    menuOpen = true;
+    menu.classList.add("open");
+    menu.setAttribute("aria-hidden","false");
+    burger.setAttribute("aria-expanded","true");
+    document.body.classList.add("locked");
+    const first = menu.querySelector(".m-row");
+    if(first) setTimeout(() => first.focus({preventScroll:true}), 300);
+  }
+  function closeMenu(){
+    menuOpen = false;
+    menu.classList.remove("open");
+    menu.setAttribute("aria-hidden","true");
+    burger.setAttribute("aria-expanded","false");
+    if(!cartOpen) document.body.classList.remove("locked");
+    burger.focus({preventScroll:true});
+  }
+  burger.addEventListener("click", openMenu);
+  $("#menuClose").addEventListener("click", closeMenu);
+  menuList.addEventListener("click", e => {
+    const row = e.target.closest(".m-row");
+    if(!row) return;
+    const id = row.dataset.id;
+    closeMenu();
+    if(id !== currentId) goTo(id);
+  });
+
+  /* ── cart ── */
+  let cartOpen = false;
+  function saveCart(){
+    try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch(e){}
+    renderCart();
+  }
+  function cartCount(){ return cart.reduce((n,i) => n + i.qty, 0); }
+  function cartTotal(){ return cart.reduce((n,i) => n + i.price * i.qty, 0); }
+
+  function addToCart(p, color, size, qty){
+    const key = p.id + "|" + color + "|" + size;
+    const found = cart.find(i => i.key === key);
+    if(found) found.qty = Math.min(9, found.qty + qty);
+    else cart.push({key, id:p.id, name:p.name, color, size, qty, price:p.price});
+    saveCart();
+    openCart();
+  }
+
+  function renderCart(){
+    const n = cartCount();
+    cartCountEl.textContent = n;
+    cartCountEl.classList.toggle("on", n > 0);
+    cartTotalEl.textContent = won(cartTotal());
+
+    if(!cart.length){
+      cartItemsEl.innerHTML = `<div class="cart-empty"><p>Your cart is empty</p><button data-role="browse">컬렉션 보기</button></div>`;
+      cartItemsEl.querySelector('[data-role="browse"]').addEventListener("click", () => { closeCart(); closeMenu(); });
+      $("#checkout").disabled = true;
+      return;
+    }
+    $("#checkout").disabled = false;
+
+    cartItemsEl.innerHTML = cart.map((it, idx) => `
+      <div class="citem" data-idx="${idx}">
+        <img src="${IMG}${it.id}-sm.webp" alt="" width="64" height="78" loading="lazy">
+        <div>
+          <h3>${it.name}</h3>
+          <p class="opt-line">${it.color} · ${it.size}</p>
+          <div class="line2">
+            <div class="cq">
+              <button data-role="cminus" aria-label="수량 줄이기">−</button>
+              <span>${it.qty}</span>
+              <button data-role="cplus" aria-label="수량 늘리기">+</button>
+            </div>
+            <span class="p">${won(it.price * it.qty)}</span>
+          </div>
+        </div>
+        <button class="crem" data-role="crem" aria-label="삭제">×</button>
+      </div>`).join("");
+
+    cartItemsEl.querySelectorAll(".citem").forEach(row => {
+      const idx = +row.dataset.idx;
+      row.querySelector('[data-role="cminus"]').addEventListener("click", () => {
+        if(cart[idx].qty > 1) cart[idx].qty--;
+        else cart.splice(idx,1);
+        saveCart();
+      });
+      row.querySelector('[data-role="cplus"]').addEventListener("click", () => {
+        if(cart[idx].qty < 9) cart[idx].qty++;
+        saveCart();
+      });
+      row.querySelector('[data-role="crem"]').addEventListener("click", () => {
+        cart.splice(idx,1); saveCart();
+      });
+    });
+  }
+
+  function openCart(){
+    cartOpen = true;
+    cartEl.classList.add("open");
+    cartEl.setAttribute("aria-hidden","false");
+    overlay.classList.add("on");
+    document.body.classList.add("locked");
+    $("#cartMsg").textContent = "";
+  }
+  function closeCart(){
+    cartOpen = false;
+    cartEl.classList.remove("open");
+    cartEl.setAttribute("aria-hidden","true");
+    overlay.classList.remove("on");
+    if(!menuOpen) document.body.classList.remove("locked");
+  }
+  $("#cartOpen").addEventListener("click", openCart);
+  $("#cartClose").addEventListener("click", closeCart);
+  overlay.addEventListener("click", closeCart);
+  $("#checkout").addEventListener("click", () => {
+    $("#cartMsg").textContent = "데모 스토어입니다 — 실제 결제가 진행되지 않았습니다.";
+  });
+
+  document.addEventListener("keydown", e => {
+    if(e.key === "Escape"){
+      if(cartOpen) closeCart();
+      else if(menuOpen) closeMenu();
+    }
+    if(cartOpen || menuOpen) return;
+    if(e.key === "ArrowRight") goTo(ORDER[(ORDER.indexOf(currentId)+1)%ORDER.length], 1);
+    if(e.key === "ArrowLeft") goTo(ORDER[(ORDER.indexOf(currentId)-1+ORDER.length)%ORDER.length], -1);
+  });
+
+  /* ── swipe ── */
+  let tx = 0, ty = 0, tracking = false;
+  stage.addEventListener("touchstart", e => {
+    if(e.touches.length !== 1) return;
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY; tracking = true;
+  }, {passive:true});
+  stage.addEventListener("touchend", e => {
+    if(!tracking) return;
+    tracking = false;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - tx, dy = t.clientY - ty;
+    if(Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5){
+      const i = ORDER.indexOf(currentId);
+      if(dx < 0) goTo(ORDER[Math.min(i+1, ORDER.length-1)], 1);
+      else goTo(ORDER[Math.max(i-1, 0)], -1);
+    }
+  }, {passive:true});
+
+  /* ── mobile bar ── */
+  $("#mbarAdd").addEventListener("click", () => {
+    const btn = document.querySelector('.view:not(.is-leaving) [data-role="add"]');
+    if(btn) btn.click();
+  });
+
+  /* ── header scroll ── */
+  window.addEventListener("scroll", () => {
+    $("#top").classList.toggle("scrolled", window.scrollY > 8);
+  }, {passive:true});
+
+  /* ── init ── */
+  function syncFromHash(){
+    const id = (location.hash || "#01").slice(1);
+    if(byId[id] && id !== currentId){
+      const cur = ORDER.indexOf(currentId ?? "01");
+      render(id, ORDER.indexOf(id) > cur ? 1 : -1, false);
+    }
+  }
+  window.addEventListener("popstate", syncFromHash);
+  window.addEventListener("hashchange", syncFromHash);
+  stage.addEventListener("click", e => { /* placeholder for future links */ });
+
+  const start = (location.hash || "").slice(1);
+  currentId = null;
+  render(byId[start] ? start : "01", 0, false);
+  if(!location.hash) history.replaceState({id:"01"}, "", "#01");
+  renderCart();
+  mbar.hidden = false;
+})();
+</script>
+</body>
+</html>

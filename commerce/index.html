@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DESK SUPPLY — 맥세이프 보조배터리 01 | 데스크·테크 셀렉션</title>
+<meta name="description" content="책상 위 다섯 개의 오브제. 맥세이프 보조배터리, 65W GaN 충전기, 3-in-1 거치대, 미니 삼각대, 모니터암.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DESK SUPPLY — 데스크·테크 셀렉션 5">
+<meta property="og:description" content="책상 위 다섯 개의 오브제. 필요한 것만, 오래 쓰는 것만.">
+<meta property="og:image" content="https://kseu03.github.io/ithebest_office/commerce/assets/01.webp">
+<meta property="og:url" content="https://kseu03.github.io/ithebest_office/commerce/">
+<link rel="canonical" href="https://kseu03.github.io/ithebest_office/commerce/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23111'/%3E%3Ctext x='32' y='42' font-family='Helvetica,Arial' font-size='24' font-weight='700' fill='%23fff' text-anchor='middle'%3EDS%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="assets/01.webp" as="image">
+<style>
+:root{
+  --ink:#111110;
+  --ink-2:#45443F;
+  --muted:#8A8880;
+  --line:#E5E4DE;
+  --line-2:#CFCDC4;
+  --paper:#FFFFFF;
+  --bg:#FAFAF8;
+  --sand:#F3F2EC;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Pretendard','Helvetica Neue',Arial,system-ui,sans-serif;
+  --top:64px;
+  --pad:clamp(20px,3.6vw,56px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:14px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+body.locked{overflow:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+h1,h2,h3,p{margin:0}
+::selection{background:var(--ink);color:#fff}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* header */
+.top{
+  position:fixed;inset:0 0 auto 0;height:var(--top);z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--pad);background:rgba(255,255,255,.94);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:baseline;gap:9px;font-size:12px;letter-spacing:.2em;font-weight:700}
+.brand small{font-family:var(--mono);font-size:8px;letter-spacing:.14em;color:var(--muted);font-weight:400}
+.top-right{display:flex;align-items:center;gap:clamp(12px,2vw,26px)}
+.stockline{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--muted)}
+.stockline i{width:5px;height:5px;background:#2E7D4F;border-radius:50%;display:block}
+.cart-open{font-family:var(--mono);font-size:10px;letter-spacing:.08em;display:flex;gap:6px;align-items:center}
+.cart-open b{font-weight:400;color:var(--muted)}
+.burger{width:24px;height:20px;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.burger i{display:block;height:1.5px;background:var(--ink);transition:width .3s var(--ease)}
+.burger i:nth-child(2){width:16px}
+.burger:hover i:nth-child(2){width:24px}
+
+/* stage */
+.stage{position:relative;padding-top:var(--top);min-height:100vh}
+.view{
+  display:grid;grid-template-columns:1fr minmax(360px,40%);
+  align-items:start;width:100%;
+  transition:opacity .5s var(--ease),transform .5s var(--ease);
+}
+.view.is-entering{opacity:0;transform:translate3d(var(--enter-x,0),0,0)}
+.view.is-leaving{opacity:0;transform:translate3d(var(--leave-x,0),0,0);position:absolute;inset:var(--top) 0 auto 0;pointer-events:none}
+
+/* media */
+.media{
+  position:sticky;top:var(--top);height:calc(100vh - var(--top));min-height:540px;
+  background:var(--paper);border-right:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.media .paper-grid{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);
+  background-size:25% 100%;opacity:.45;
+}
+.media figure{position:relative;z-index:2;margin:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:14% 15%}
+.media img{width:100%;height:100%;object-fit:contain;animation:imgIn .9s var(--ease) both}
+@keyframes imgIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+.vnum{
+  position:absolute;z-index:1;left:clamp(10px,1.6vw,22px);top:clamp(10px,1.5vw,20px);
+  font-size:clamp(84px,10.5vw,168px);font-weight:700;letter-spacing:-.07em;line-height:1;
+  color:#F0EFE9;pointer-events:none;user-select:none;
+}
+.crop{position:absolute;width:9px;height:9px;pointer-events:none;z-index:3}
+.crop::before,.crop::after{content:"";position:absolute;background:#D2D0C6}
+.crop::before{width:9px;height:1px;top:4px}
+.crop::after{width:1px;height:9px;left:4px}
+.crop.tl{top:18px;left:18px}.crop.tr{top:18px;right:18px}
+.crop.bl{bottom:18px;left:18px}.crop.br{bottom:18px;right:18px}
+.mcap{
+  position:absolute;left:clamp(20px,2.4vw,30px);bottom:clamp(18px,2vw,26px);
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;color:#A9A79E;text-transform:uppercase;
+}
+.mcount{
+  position:absolute;right:clamp(20px,2.4vw,30px);bottom:clamp(18px,2vw,26px);
+  font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--muted);
+}
+
+/* info */
+.info{padding:clamp(30px,4vw,52px) var(--pad) clamp(52px,6vw,84px);max-width:620px}
+.crumb{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--muted);display:flex;gap:8px;align-items:center}
+.crumb .new{color:var(--ink);border:1px solid var(--ink);padding:2px 5px;font-size:8px;letter-spacing:.12em;margin-left:2px}
+.crumb .sep{color:var(--line-2)}
+h1{
+  margin-top:22px;font-size:clamp(26px,2.6vw,34px);font-weight:700;
+  letter-spacing:-.035em;line-height:1.28;
+}
+.brandline{margin-top:8px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.lede{margin-top:20px;font-size:13px;line-height:1.85;color:var(--ink-2);max-width:40ch}
+.priceline{display:flex;align-items:baseline;gap:10px;margin-top:26px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.price{font-size:21px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.priceline .vat{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.04em}
+
+.opt{margin-top:22px}
+.opt-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.opt-head dt{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.opt-head .val{font-family:var(--mono);font-size:10px;color:var(--ink-2)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{
+  width:30px;height:30px;border:1px solid var(--line-2);position:relative;
+  transition:box-shadow .2s var(--ease),border-color .2s;
+}
+.sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 2px #fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  height:38px;padding:0 14px;border:1px solid var(--line-2);font-size:11.5px;
+  color:var(--ink-2);transition:all .22s var(--ease);letter-spacing:.01em;
+}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip small{font-family:var(--mono);font-size:9px;opacity:.6;margin-left:5px}
+
+.buy{display:flex;gap:8px;margin-top:28px}
+.qty{display:flex;align-items:center;border:1px solid var(--line-2);height:56px}
+.qty button{width:38px;height:100%;font-size:15px;color:var(--muted)}
+.qty button:hover{color:var(--ink)}
+.qty button:disabled{opacity:.25;cursor:default}
+.qty output{width:26px;text-align:center;font-family:var(--mono);font-size:12px}
+.add{
+  flex:1;height:56px;background:var(--ink);color:#fff;
+  font-size:11px;letter-spacing:.16em;font-weight:500;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:background .25s var(--ease);
+}
+.add:hover{background:#2A2A28}
+.add svg{width:14px;height:14px}
+.ship{
+  margin-top:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.02em;color:var(--muted);
+  display:flex;gap:14px;flex-wrap:wrap;
+}
+
+.tabs{margin-top:34px;border-top:1px solid var(--ink)}
+.tabs details{border-bottom:1px solid var(--line)}
+.tabs summary{
+  list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+  padding:14px 0;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+}
+.tabs summary::-webkit-details-marker{display:none}
+.tabs summary i{font-style:normal;font-size:13px;line-height:1;color:var(--muted);transition:transform .3s var(--ease)}
+.tabs details[open] summary i{transform:rotate(45deg)}
+.tabs .tbody{padding:0 0 18px}
+.spec{width:100%;border-collapse:collapse;font-size:11.5px}
+.spec th,.spec td{padding:7px 0;text-align:left;vertical-align:top;border-bottom:1px solid #F0EFEA}
+.spec th{width:36%;font-weight:400;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.04em}
+.spec td{color:var(--ink-2)}
+.spec tr:last-child th,.spec tr:last-child td{border-bottom:0}
+.tbody p{font-size:12px;line-height:1.85;color:var(--ink-2)}
+.gloss{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+.gloss figure{margin:0;flex:1 1 120px;min-width:110px}
+.gloss img{width:100%;aspect-ratio:1/1;object-fit:contain;background:var(--bg);border:1px solid var(--line)}
+
+.footnote{
+  margin-top:40px;padding-top:16px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:9px;line-height:1.9;letter-spacing:.02em;color:#A9A79E;
+}
+.footnote b{color:var(--muted);font-weight:400}
+
+/* menu */
+.menu{
+  position:fixed;inset:0;z-index:80;background:var(--paper);
+  opacity:0;visibility:hidden;transition:opacity .4s var(--ease),visibility .4s;
+  display:flex;flex-direction:column;
+}
+.menu.open{opacity:1;visibility:visible}
+.menu-top{
+  height:var(--top);flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--pad);border-bottom:1px solid var(--line);background:var(--bg);
+}
+.menu-close{font-family:var(--mono);font-size:10px;letter-spacing:.1em;display:flex;align-items:center;gap:8px}
+.menu-close i{width:11px;height:11px;position:relative;display:block}
+.menu-close i::before,.menu-close i::after{content:"";position:absolute;top:5px;left:0;width:11px;height:1.5px;background:var(--ink)}
+.menu-close i::before{transform:rotate(45deg)}
+.menu-close i::after{transform:rotate(-45deg)}
+.menu-body{flex:1;overflow-y:auto;padding:0 var(--pad)}
+.menu-head{
+  display:grid;grid-template-columns:1fr auto;align-items:end;gap:20px;
+  padding:clamp(22px,4vh,44px) 0 clamp(14px,2vh,22px);border-bottom:1px solid var(--ink);
+}
+.menu-head h2{font-size:clamp(22px,2.4vw,30px);font-weight:700;letter-spacing:-.03em}
+.menu-head p{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);text-align:right;line-height:1.9}
+.mlist{display:flex;flex-direction:column}
+.m-row{
+  display:grid;grid-template-columns:56px 64px 1fr auto;align-items:center;gap:clamp(12px,2vw,26px);
+  padding:clamp(12px,1.8vh,18px) 8px;border-bottom:1px solid var(--line);text-align:left;
+  opacity:0;transform:translateY(10px);
+  transition:opacity .45s var(--ease),transform .45s var(--ease),background .2s,padding-left .25s;
+}
+.menu.open .m-row{opacity:1;transform:none}
+.m-row:hover{background:var(--bg);padding-left:16px}
+.m-no{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em}
+.m-thumb{width:64px;height:64px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.m-thumb img{width:86%;height:86%;object-fit:contain}
+.m-name{font-size:clamp(17px,1.7vw,21px);font-weight:600;letter-spacing:-.025em;line-height:1.4}
+.m-name em{display:block;font-style:normal;font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.06em;margin-top:3px;font-weight:400}
+.m-price{font-family:var(--mono);font-size:11px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.m-row[aria-current="true"] .m-no{color:var(--ink);font-weight:700}
+.m-row[aria-current="true"]{background:var(--bg)}
+.menu-foot{
+  display:flex;justify-content:space-between;padding:18px 0 26px;
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;color:#A9A79E;text-transform:uppercase;
+}
+
+/* cart */
+.overlay{position:fixed;inset:0;background:rgba(17,17,16,.3);z-index:85;opacity:0;visibility:hidden;transition:opacity .4s var(--ease),visibility .4s}
+.overlay.on{opacity:1;visibility:visible}
+.cart{
+  position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);z-index:90;background:var(--paper);
+  display:flex;flex-direction:column;transform:translateX(101%);transition:transform .5s var(--ease);
+  box-shadow:-1px 0 0 var(--line);
+}
+.cart.open{transform:none}
+.cart-head{height:var(--top);flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line);background:var(--bg)}
+.cart-head h2{font-family:var(--mono);font-size:10px;letter-spacing:.12em;font-weight:400;text-transform:uppercase}
+.cart-head button{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--muted)}
+.demo-note{
+  padding:12px 24px;background:var(--sand);border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:9.5px;line-height:1.75;color:#6F6D65;
+}
+.cart-items{flex:1;overflow-y:auto;padding:0 24px}
+.citem{display:grid;grid-template-columns:58px 1fr;gap:12px;padding:18px 0;border-bottom:1px solid var(--line);position:relative}
+.citem img{width:58px;height:58px;object-fit:contain;background:var(--bg);border:1px solid var(--line);padding:3px}
+.citem h3{font-size:12px;font-weight:600;letter-spacing:-.01em;padding-right:18px;line-height:1.45}
+.citem .opt-line{font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:4px;letter-spacing:.02em}
+.citem .line2{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.citem .p{font-family:var(--mono);font-size:10.5px}
+.cq{display:flex;align-items:center;border:1px solid var(--line-2);height:24px}
+.cq button{width:22px;height:100%;font-size:11px;color:var(--muted)}
+.cq span{min-width:18px;text-align:center;font-family:var(--mono);font-size:9.5px}
+.crem{position:absolute;top:18px;right:0;font-size:13px;color:#B5B3AA;padding:2px 4px}
+.crem:hover{color:var(--ink)}
+.cart-empty{padding:56px 0;text-align:center}
+.cart-empty p{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.cart-empty button{margin-top:16px;font-size:10.5px;border-bottom:1px solid var(--ink);padding-bottom:2px}
+.cart-foot{flex:0 0 auto;border-top:1px solid var(--line);padding:18px 24px calc(18px + env(safe-area-inset-bottom));background:var(--bg)}
+.sum{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sum b{font-family:var(--sans);font-size:16px;color:var(--ink);font-weight:600;letter-spacing:0;font-variant-numeric:tabular-nums}
+.checkout{width:100%;height:50px;margin-top:14px;background:var(--ink);color:#fff;font-size:10.5px;letter-spacing:.14em;transition:background .25s}
+.checkout:hover{background:#2A2A28}
+.checkout[disabled]{background:#C8C6BE;cursor:default}
+.cart-msg{min-height:15px;margin-top:8px;font-family:var(--mono);font-size:9px;color:var(--muted);text-align:center}
+
+/* mobile bar */
+.mbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;align-items:center;gap:10px;
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.97);border-top:1px solid var(--line);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.mbar .mp{font-size:14px;font-weight:600;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.mbar button{flex:1;height:46px;background:var(--ink);color:#fff;font-size:10px;letter-spacing:.14em}
+
+/* responsive */
+@media (max-width:1000px){
+  :root{--top:56px}
+  .view{grid-template-columns:1fr}
+  .media{position:relative;top:0;height:auto;aspect-ratio:1/1;min-height:0;border-right:0;border-bottom:1px solid var(--line);width:100%}
+  .media .paper-grid{background-size:33.333% 100%}
+  .media figure{padding:13% 14%}
+  .vnum{font-size:clamp(72px,17vw,112px);left:8px;top:14px}
+  .info{padding:24px 20px 108px;max-width:none}
+  h1{font-size:24px;margin-top:18px}
+  .lede{font-size:12.5px}
+  .buy{display:none}
+  .mbar{display:flex}
+  .stockline{display:none}
+  .menu-head{grid-template-columns:1fr}
+  .menu-head p{text-align:left}
+  .m-row{grid-template-columns:36px 52px 1fr auto;gap:10px;padding:12px 4px}
+  .m-thumb{width:52px;height:52px}
+  .m-name{font-size:16px}
+  .m-price{font-size:10px}
+  .cart{width:100%;max-width:460px}
+  .tabs{margin-top:26px}
+}
+@media (max-width:380px){
+  .m-price{display:none}
+  .m-row{grid-template-columns:32px 46px 1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <a class="brand" href="#01" id="logo">DESK SUPPLY <small>SEOUL</small></a>
+  <div class="top-right">
+    <span class="stockline"><i></i>당일 출고 · 3만원 이상 무료배송</span>
+    <button class="cart-open" id="cartOpen" aria-label="장바구니 열기">CART <b>[<span id="cartCount">0</span>]</b></button>
+    <button class="burger" id="burger" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu">
+      <i></i><i></i><i></i>
+    </button>
+  </div>
+</header>
+
+<main class="stage" id="stage" aria-live="polite"></main>
+
+<div class="mbar" id="mbar" hidden>
+  <span class="mp" id="mbarPrice">₩0</span>
+  <button id="mbarAdd">장바구니 담기</button>
+</div>
+
+<div class="menu" id="menu" aria-hidden="true" role="dialog" aria-modal="true" aria-label="제품 목록">
+  <div class="menu-top">
+    <span class="brand">DESK SUPPLY <small>INDEX</small></span>
+    <button class="menu-close" id="menuClose"><i></i>CLOSE</button>
+  </div>
+  <div class="menu-body">
+    <div class="menu-head">
+      <h2>다섯 개의 오브제</h2>
+      <p>2026 SELECTION<br>5 PRODUCTS / SEOUL</p>
+    </div>
+    <nav class="mlist" id="menuList" aria-label="제품 목록"></nav>
+    <div class="menu-foot"><span>Desk &amp; Tech Objects</span><span>© 2026 Desk Supply</span></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="cart" id="cart" aria-hidden="true" aria-label="장바구니">
+  <div class="cart-head">
+    <h2>Cart — <span id="cartHeadCount">0</span> <span id="cartHeadUnit">items</span></h2>
+    <button id="cartClose" aria-label="장바구니 닫기">CLOSE</button>
+  </div>
+  <p class="demo-note">시연용 데모 장바구니입니다. 실제 주문·결제는 진행되지 않으며, 담긴 내용은 이 브라우저에만 저장됩니다.</p>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot">
+    <div class="sum"><span>Subtotal</span><b id="cartTotal">₩0</b></div>
+    <button class="checkout" id="checkout">결제 진행 (데모)</button>
+    <p class="cart-msg" id="cartMsg"></p>
+  </div>
+</aside>
+
+<noscript><p style="padding:120px 24px;text-align:center;font-size:13px">이 페이지는 JavaScript가 필요합니다.</p></noscript>
+
+<script>
+(function(){
+  "use strict";
+
+  const IMG = "assets/";
+  const PRODUCTS = [
+    {
+      id:"01", name:"맥세이프 슬림 보조배터리", en:"MagSafe Slim Battery 5,000", brand:"JORTON", cat:"POWER", price:29000, isNew:true,
+      desc:"케이스를 쓴 채로 붙이면 그대로 충전이 시작됩니다. 두께 12mm, 무게 120g. 가방 안쪽 포켓에 넣어도 걸리지 않는 크기입니다.",
+      colors:[{name:"블랙",hex:"#1B1B1A"},{name:"화이트",hex:"#F0EFEA"}],
+      warrantyAdd:3000,
+      spec:[["용량","5,000mAh"],["무선 출력","최대 15W"],["유선 출력","USB-C 20W PD"],["무게","120g"],["크기","105 × 68 × 12 mm"],["구성","본체 · USB-C 케이블 30cm"]]
+    },
+    {
+      id:"02", name:"65W GaN 멀티 충전기", en:"65W GaN 3-Port Charger", brand:"SINJIMORU", cat:"POWER", price:22900, isNew:false,
+      desc:"노트북과 폰을 함께 꽂아도 출력이 나뉘지 않습니다. PD 65W 두 포트와 QC 30W 한 포트, GaN 소자로 부피를 줄였습니다.",
+      colors:[{name:"블랙",hex:"#232322"},{name:"화이트",hex:"#F2F1EC"}],
+      warrantyAdd:3000,
+      spec:[["출력","PD 65W × 2 / QC 30W × 1"],["포트","USB-C 2 · USB-A 1"],["무게","148g"],["크기","62 × 62 × 32 mm"],["구성","본체 · 사용 설명서"]]
+    },
+    {
+      id:"03", name:"3-in-1 무선 거치대", en:"3-in-1 Wireless Stand", brand:"MANREP", cat:"DESK", price:33520, isNew:false,
+      desc:"아이폰은 15W로, 워치는 옆으로, 에어팟은 아래로. 세 기기를 한 자리에서 충전하고 책상 위 선은 한 가닥만 남깁니다.",
+      colors:[{name:"화이트",hex:"#F2F2EF"},{name:"블랙",hex:"#232323"}],
+      warrantyAdd:3000,
+      spec:[["무선 출력","최대 15W"],["동시 충전","3기기"],["재질","알루미늄 · ABS"],["무게","310g"],["구성","거치대 · USB-C 케이블 · 20W 어댑터"]]
+    },
+    {
+      id:"04", name:"미니 삼각대 MT-08", en:"Mini Tripod MT-08", brand:"ULANZI", cat:"STUDIO", price:16150, isNew:false,
+      desc:"접으면 손바닥 안에 들어오는 삼각대. 볼헤드가 360도로 돌고, 다리를 모으면 셀카봉 손잡이로도 씁니다.",
+      colors:[{name:"실버",hex:"#D6D5CF"},{name:"블랙",hex:"#1F1F1E"}],
+      warrantyAdd:2000,
+      spec:[["높이","13.5 – 27 cm"],["무게","92g"],["최대 하중","1kg"],["나사","1/4 inch"],["구성","삼각대 · 볼헤드"]]
+    },
+    {
+      id:"05", name:"싱글 모니터암 CA1", en:"Single Monitor Arm CA1", brand:"CARMEL", cat:"DESK", price:29000, isNew:false,
+      desc:"모니터를 책상에서 띄워 목 높이에 맞춥니다. 13–32인치, 최대 9kg까지. 클램프는 두께 80mm까지 조여집니다.",
+      colors:[{name:"블랙",hex:"#1D1D1C"},{name:"화이트",hex:"#EFEEEA"}],
+      warrantyAdd:5000,
+      spec:[["지원 화면","13 – 32 inch"],["최대 하중","2 – 9 kg"],["VESA","75 × 75 / 100 × 100"],["클램프","10 – 80 mm"],["구성","암 · 클램프 · 볼트 세트"]]
+    }
+  ];
+
+  const byId = {};
+  PRODUCTS.forEach(p => byId[p.id] = p);
+  const ORDER = PRODUCTS.map(p => p.id);
+  const won = n => "₩" + n.toLocaleString("ko-KR");
+
+  /* state */
+  const CART_KEY = "desk_supply_cart_v1";
+  let cart = [];
+  try { cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]") || []; } catch(e){ cart = []; }
+  if(!Array.isArray(cart)) cart = [];
+  let currentId = null;
+
+  const $ = s => document.querySelector(s);
+  const stage = $("#stage");
+  const menu = $("#menu");
+  const menuList = $("#menuList");
+  const burger = $("#burger");
+  const cartEl = $("#cart");
+  const overlay = $("#overlay");
+  const cartItemsEl = $("#cartItems");
+  const cartTotalEl = $("#cartTotal");
+  const cartCountEl = $("#cartCount");
+  const cartHeadCount = $("#cartHeadCount");
+  const cartHeadUnit = $("#cartHeadUnit");
+  const mbar = $("#mbar");
+  const mbarPrice = $("#mbarPrice");
+
+  /* menu */
+  menuList.innerHTML = PRODUCTS.map(p => `
+    <button class="m-row" data-id="${p.id}" style="transition-delay:${0.05 + ORDER.indexOf(p.id)*0.04}s">
+      <span class="m-no">${p.id}</span>
+      <span class="m-thumb"><img src="${IMG}${p.id}-sm.webp" alt="" width="64" height="64" loading="lazy"></span>
+      <span class="m-name">${p.name}<em>${p.brand} · ${p.en}</em></span>
+      <span class="m-price">${won(p.price)}</span>
+    </button>`).join("");
+
+  /* view */
+  function viewHTML(p){
+    const colors = p.colors.map((c,i) => `
+      <button class="sw" data-color="${c.name}" data-add="0" title="${c.name}" aria-label="색상 ${c.name}" aria-pressed="${i===0}" style="background:${c.hex}"></button>`).join("");
+    const warranty = `
+      <button class="chip" data-add="0" aria-pressed="true">기본 1년</button>
+      <button class="chip" data-add="${p.warrantyAdd}" aria-pressed="false">안심 2년<small>+${p.warrantyAdd.toLocaleString("ko-KR")}</small></button>`;
+    const specs = p.spec.map(([k,v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join("");
+
+    return `
+    <article class="view" data-id="${p.id}">
+      <div class="media">
+        <div class="paper-grid" aria-hidden="true"></div>
+        <span class="vnum" aria-hidden="true">${p.id}</span>
+        <span class="crop tl" aria-hidden="true"></span><span class="crop tr" aria-hidden="true"></span>
+        <span class="crop bl" aria-hidden="true"></span><span class="crop br" aria-hidden="true"></span>
+        <figure><img src="${IMG}${p.id}.webp" alt="${p.name} 제품 이미지" width="1000" height="1000" fetchpriority="high"></figure>
+        <span class="mcap">Studio capture — ${p.cat} / ${p.id}</span>
+        <span class="mcount">${p.id} — 05</span>
+      </div>
+      <div class="info">
+        <div class="crumb"><span>SHOP</span><span class="sep">/</span><span>${p.cat}</span><span class="sep">/</span><span>${p.id}</span>${p.isNew ? '<span class="new">NEW</span>' : ''}</div>
+        <h1>${p.name}</h1>
+        <p class="brandline">${p.brand} — ${p.en}</p>
+        <p class="lede">${p.desc}</p>
+
+        <div class="priceline">
+          <span class="price" data-role="price">${won(p.price)}</span>
+          <span class="vat">VAT 포함 · 무료배송</span>
+        </div>
+
+        <dl class="opt">
+          <div class="opt-head"><dt>색상</dt><span class="val" data-role="colorLabel">${p.colors[0].name}</span></div>
+          <div class="swatches" role="group" aria-label="색상 선택">${colors}</div>
+        </dl>
+
+        <dl class="opt">
+          <div class="opt-head"><dt>보증</dt><span class="val" data-role="warrantyLabel">기본 1년</span></div>
+          <div class="chips" role="group" aria-label="보증 선택" data-role="warranty">${warranty}</div>
+        </dl>
+
+        <div class="buy">
+          <div class="qty">
+            <button type="button" data-role="minus" aria-label="수량 줄이기" disabled>−</button>
+            <output data-role="qty" aria-live="polite">1</output>
+            <button type="button" data-role="plus" aria-label="수량 늘리기">+</button>
+          </div>
+          <button class="add" data-role="add">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 4h2.5l2.2 11h11l2-8H6"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="18" cy="19" r="1.3"/></svg>
+            장바구니 담기
+          </button>
+        </div>
+        <p class="ship"><span>오후 2시 이전 당일 출고</span><span>30,000원 이상 무료배송</span><span>7일 내 교환·반품</span></p>
+
+        <div class="tabs">
+          <details open>
+            <summary>상세 스펙 <i>+</i></summary>
+            <div class="tbody"><table class="spec"><tbody>${specs}</tbody></table></div>
+          </details>
+          <details>
+            <summary>배송 · 설치 <i>+</i></summary>
+            <div class="tbody"><p>평일 오후 2시 이전 결제 건은 당일 출고됩니다. 모니터암·거치대는 설명서와 볼트 세트가 동봉되며, 설치 영상 링크를 문자로 보내드립니다. 제주·도서산간은 3,000원이 추가됩니다.</p></div>
+          </details>
+          <details>
+            <summary>교환 · AS <i>+</i></summary>
+            <div class="tbody"><p>수령 후 7일 이내 미사용 상태에 한해 교환·반품이 가능합니다. 제품 이상은 구매일로부터 1년간 무상 수리하며, 안심 2년 보증을 선택하면 2년으로 연장됩니다(마모성 부품 제외).</p></div>
+          </details>
+        </div>
+
+        <p class="footnote"><b>DEMO STORE</b> — 이 페이지는 커머스 시연을 위한 데모입니다. 표기된 가격·스펙은 예시이며 실제 결제·배송이 이루어지지 않습니다.</p>
+      </div>
+    </article>`;
+  }
+
+  function bindView(el, p){
+    let qty = 1;
+    let addon = 0;
+    const priceEl = el.querySelector('[data-role="price"]');
+    const colorLabel = el.querySelector('[data-role="colorLabel"]');
+    const warrantyLabel = el.querySelector('[data-role="warrantyLabel"]');
+    const qtyOut = el.querySelector('[data-role="qty"]');
+    const minus = el.querySelector('[data-role="minus"]');
+    const plus = el.querySelector('[data-role="plus"]');
+    const unit = () => p.price + addon;
+
+    function syncPrice(){
+      const t = won(unit());
+      priceEl.textContent = t;
+      mbarPrice.textContent = t;
+    }
+
+    el.querySelectorAll(".sw").forEach(sw => {
+      sw.addEventListener("click", () => {
+        el.querySelectorAll(".sw").forEach(s => s.setAttribute("aria-pressed","false"));
+        sw.setAttribute("aria-pressed","true");
+        colorLabel.textContent = sw.dataset.color;
+      });
+    });
+    el.querySelectorAll(".chip").forEach(ch => {
+      ch.addEventListener("click", () => {
+        el.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed","false"));
+        ch.setAttribute("aria-pressed","true");
+        addon = +ch.dataset.add;
+        warrantyLabel.textContent = ch.textContent.replace(/\+.*/,"").trim();
+        syncPrice();
+      });
+    });
+    function syncQty(){
+      qtyOut.textContent = qty;
+      minus.disabled = qty <= 1;
+      plus.disabled = qty >= 9;
+    }
+    minus.addEventListener("click", () => { if(qty > 1){ qty--; syncQty(); }});
+    plus.addEventListener("click", () => { if(qty < 9){ qty++; syncQty(); }});
+
+    el.querySelector('[data-role="add"]').addEventListener("click", () => {
+      const color = el.querySelector('.sw[aria-pressed="true"]').dataset.color;
+      const wEl = el.querySelector('.chip[aria-pressed="true"]');
+      const warranty = wEl.textContent.replace(/\+.*/,"").trim();
+      addToCart(p, color, warranty, qty, unit());
+    });
+    syncQty(); syncPrice();
+  }
+
+  /* render */
+  function render(id, dir, push){
+    const p = byId[id];
+    if(!p) return;
+    if(id === currentId && stage.querySelector(".view")) return;
+
+    const holder = document.createElement("div");
+    holder.innerHTML = viewHTML(p).trim();
+    const view = holder.firstElementChild;
+    view.style.setProperty("--enter-x", (dir * 30) + "px");
+    view.classList.add("is-entering");
+
+    const old = stage.querySelector(".view");
+    if(old){
+      old.style.setProperty("--leave-x", (dir * -24) + "px");
+      old.classList.add("is-leaving");
+      setTimeout(() => old.remove(), 600);
+    }
+    stage.appendChild(view);
+    bindView(view, p);
+    requestAnimationFrame(() => requestAnimationFrame(() => view.classList.remove("is-entering")));
+
+    currentId = id;
+    document.title = `DESK SUPPLY — ${p.name} ${p.id}`;
+    window.scrollTo(0,0);
+    if(push){
+      const url = "#" + id;
+      if(location.hash !== url) history.pushState({id}, "", url);
+    }
+    menuList.querySelectorAll(".m-row").forEach(r => {
+      r.setAttribute("aria-current", r.dataset.id === id ? "true" : "false");
+    });
+    const i = ORDER.indexOf(id);
+    [ORDER[(i+1)%ORDER.length], ORDER[(i-1+ORDER.length)%ORDER.length]].forEach(nid => {
+      const im = new Image(); im.src = IMG + nid + ".webp";
+    });
+  }
+
+  function goTo(id, dir){
+    if(!byId[id] || id === currentId) return;
+    const cur = ORDER.indexOf(currentId ?? "01");
+    const next = ORDER.indexOf(id);
+    if(!dir) dir = next > cur ? 1 : -1;
+    render(id, dir, true);
+  }
+
+  /* menu */
+  let menuOpen = false;
+  function openMenu(){
+    menuOpen = true; menu.classList.add("open"); menu.setAttribute("aria-hidden","false");
+    burger.setAttribute("aria-expanded","true"); document.body.classList.add("locked");
+    const first = menu.querySelector(".m-row");
+    if(first) setTimeout(() => first.focus({preventScroll:true}), 260);
+  }
+  function closeMenu(){
+    menuOpen = false; menu.classList.remove("open"); menu.setAttribute("aria-hidden","true");
+    burger.setAttribute("aria-expanded","false");
+    if(!cartOpen) document.body.classList.remove("locked");
+    burger.focus({preventScroll:true});
+  }
+  burger.addEventListener("click", openMenu);
+  document.querySelector("#menuClose").addEventListener("click", closeMenu);
+  menuList.addEventListener("click", e => {
+    const row = e.target.closest(".m-row");
+    if(!row) return;
+    const id = row.dataset.id;
+    closeMenu();
+    if(id !== currentId) goTo(id);
+  });
+
+  /* cart */
+  let cartOpen = false;
+  function saveCart(){
+    try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch(e){}
+    renderCart();
+  }
+  const cartCount = () => cart.reduce((n,i) => n + i.qty, 0);
+  const cartTotal = () => cart.reduce((n,i) => n + i.price * i.qty, 0);
+
+  function addToCart(p, color, warranty, qty, unitPrice){
+    const key = p.id + "|" + color + "|" + warranty;
+    const found = cart.find(i => i.key === key);
+    if(found) found.qty = Math.min(9, found.qty + qty);
+    else cart.push({key, id:p.id, name:p.name, color, warranty, qty, price:unitPrice});
+    saveCart();
+    openCart();
+  }
+
+  function renderCart(){
+    const n = cartCount();
+    cartCountEl.textContent = n;
+    cartHeadCount.textContent = n;
+    cartHeadUnit.textContent = n === 1 ? "item" : "items";
+    cartTotalEl.textContent = won(cartTotal());
+
+    if(!cart.length){
+      cartItemsEl.innerHTML = `<div class="cart-empty"><p>Your cart is empty</p><button data-role="browse">컬렉션 보기</button></div>`;
+      cartItemsEl.querySelector('[data-role="browse"]').addEventListener("click", () => { closeCart(); closeMenu(); });
+      $("#checkout").disabled = true;
+      return;
+    }
+    $("#checkout").disabled = false;
+
+    cartItemsEl.innerHTML = cart.map((it, idx) => `
+      <div class="citem" data-idx="${idx}">
+        <img src="${IMG}${it.id}-sm.webp" alt="" width="58" height="58" loading="lazy">
+        <div>
+          <h3>${it.name}</h3>
+          <p class="opt-line">${it.color} · ${it.warranty}</p>
+          <div class="line2">
+            <div class="cq">
+              <button data-role="cminus" aria-label="수량 줄이기">−</button><span>${it.qty}</span>
+              <button data-role="cplus" aria-label="수량 늘리기">+</button>
+            </div>
+            <span class="p">${won(it.price * it.qty)}</span>
+          </div>
+        </div>
+        <button class="crem" data-role="crem" aria-label="삭제">×</button>
+      </div>`).join("");
+
+    cartItemsEl.querySelectorAll(".citem").forEach(row => {
+      const idx = +row.dataset.idx;
+      row.querySelector('[data-role="cminus"]').addEventListener("click", () => {
+        if(cart[idx].qty > 1) cart[idx].qty--; else cart.splice(idx,1);
+        saveCart();
+      });
+      row.querySelector('[data-role="cplus"]').addEventListener("click", () => {
+        if(cart[idx].qty < 9) cart[idx].qty++;
+        saveCart();
+      });
+      row.querySelector('[data-role="crem"]').addEventListener("click", () => {
+        cart.splice(idx,1); saveCart();
+      });
+    });
+  }
+
+  function openCart(){
+    cartOpen = true; cartEl.classList.add("open"); cartEl.setAttribute("aria-hidden","false");
+    overlay.classList.add("on"); document.body.classList.add("locked"); $("#cartMsg").textContent = "";
+  }
+  function closeCart(){
+    cartOpen = false; cartEl.classList.remove("open"); cartEl.setAttribute("aria-hidden","true");
+    overlay.classList.remove("on");
+    if(!menuOpen) document.body.classList.remove("locked");
+  }
+  $("#cartOpen").addEventListener("click", openCart);
+  $("#cartClose").addEventListener("click", closeCart);
+  overlay.addEventListener("click", closeCart);
+  $("#checkout").addEventListener("click", () => {
+    $("#cartMsg").textContent = "데모 스토어입니다 — 실제 결제가 진행되지 않았습니다.";
+  });
+
+  document.addEventListener("keydown", e => {
+    if(e.key === "Escape"){
+      if(cartOpen) closeCart();
+      else if(menuOpen) closeMenu();
+    }
+    if(cartOpen || menuOpen) return;
+    if(e.key === "ArrowRight") goTo(ORDER[(ORDER.indexOf(currentId)+1)%ORDER.length], 1);
+    if(e.key === "ArrowLeft") goTo(ORDER[(ORDER.indexOf(currentId)-1+ORDER.length)%ORDER.length], -1);
+  });
+
+  /* swipe */
+  let tx = 0, ty = 0, tracking = false;
+  stage.addEventListener("touchstart", e => {
+    if(e.touches.length !== 1) return;
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY; tracking = true;
+  }, {passive:true});
+  stage.addEventListener("touchend", e => {
+    if(!tracking) return;
+    tracking = false;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - tx, dy = t.clientY - ty;
+    if(Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5){
+      const i = ORDER.indexOf(currentId);
+      if(dx < 0) goTo(ORDER[Math.min(i+1, ORDER.length-1)], 1);
+      else goTo(ORDER[Math.max(i-1, 0)], -1);
+    }
+  }, {passive:true});
+
+  $("#mbarAdd").addEventListener("click", () => {
+    const btn = document.querySelector('.view:not(.is-leaving) [data-role="add"]');
+    if(btn) btn.click();
+  });
+
+  /* init */
+  function syncFromHash(){
+    const id = (location.hash || "#01").slice(1);
+    if(byId[id] && id !== currentId){
+      const cur = ORDER.indexOf(currentId ?? "01");
+      render(id, ORDER.indexOf(id) > cur ? 1 : -1, false);
+    }
+  }
+  window.addEventListener("popstate", syncFromHash);
+  window.addEventListener("hashchange", syncFromHash);
+
+  const start = (location.hash || "").slice(1);
+  render(byId[start] ? start : "01", 0, false);
+  if(!location.hash) history.replaceState({id:"01"}, "", "#01");
+  renderCart();
+  mbar.hidden = false;
+})();
+</script>
+</body>
+</html>
