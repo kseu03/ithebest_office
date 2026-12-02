@@ -1,10 +1,11 @@
 /* I THE BEST (I1B) · 경영 본부 — service worker
    Network-first so the dashboard always shows the latest deploy when online,
    with the last good copy kept for offline launch. */
-const CACHE = 'i1b-office-v4';
+const CACHE = 'i1b-office-v5';
 const SHELL = [
   './',
   './index.html',
+  './hq/',
   './manifest.webmanifest',
   './apple-touch-icon.png',
   './icon-192.png',
