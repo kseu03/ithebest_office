@@ -1,0 +1,7 @@
+{
+  "version": "1.1",
+  "notes": "자동 업데이트 추가 — 열 때 새 버전을 확인하고, SHA-256 확인 후 백업·교체·재실행합니다.",
+  "url": "https://kseu03.github.io/ithebest_office/clearmatch-updates/clearmatch.html",
+  "sha256": "407c99a8ccba699e2c73435d5d4858aff3cdabc0503692464c86fc39a453f28b",
+  "released": "2026-12-21"
+}
