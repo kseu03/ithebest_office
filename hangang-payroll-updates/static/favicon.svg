@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="한강점 급여 정산기">
+  <rect width="64" height="64" rx="14.5" fill="#17191C"/>
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="13.9,21.5 22.9,42.5 32.0,28.0 41.1,42.5 50.1,21.5" stroke-width="5.0"/>
+  </g>
+</svg>
