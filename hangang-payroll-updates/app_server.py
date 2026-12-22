@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""아우어베이커리 여의도 한강점 · 급여 정산기 v1.4 — 100% 로컬 웹 서버.
+"""아우어베이커리 여의도 한강점 · 급여 정산기 v1.4.1 — 100% 로컬 웹 서버.
 
 - 표준 라이브러리(http.server · json · threading · webbrowser)만으로 동작한다.
 - 계산·엑셀 생성은 work/hangang-payroll 의 검증된 엔진(payroll_engine.py · generate_excel.py)을
@@ -28,6 +28,9 @@
   시급제 = round(인정 H × 시급) · 월급제/수습 = min(인정 H, 8H) × 그날 유효 통상시급(수습 90%는 ×90%)
   + 예정 야간수당 + 별도 연장 추가수당(점장 등 제외 대상 0원) · 특수 유급일 = 8H × 유효시급 · 휴무 0(숨김).
   엔진 무수정 — 앱 레이어에서 계산해 내려보낸다(월 총액과는 주휴·일할 차이로 소액 다를 수 있음).
+- v1.4.1: 일별 금액과 조기퇴근 차감이 같은 유효 통상시급(_ordinary_hourly: 엔진 값 우선,
+  비면 직원 마스터 hourly_wage)을 쓰도록 통일. 구버전(v1.3) 서버가 메모리에 남은 채 새 화면만
+  열렸을 때(daily_pay 필드 없음) '시급 미확정'을 잘못 보여 주지 않고 재시작 안내만 띄운다.
 """
 from __future__ import annotations
 
@@ -55,8 +58,8 @@ from pathlib import Path
 from typing import Any, Optional
 
 APP_ID = "HangangPayroll"
-APP_VERSION = "1.4.0"
-APP_TITLE = "아우어베이커리 여의도 한강점 · 급여 정산기 v1.4"
+APP_VERSION = "1.4.1"
+APP_TITLE = "아우어베이커리 여의도 한강점 · 급여 정산기 v1.4.1"
 STORE_NAME = "아우어베이커리 여의도 한강공원점"
 DEFAULT_PORT = 8765
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20MB
@@ -1832,7 +1835,7 @@ class PayrollApp:
                 continue  # 시급제는 시급 × 실제 인정시간으로만 계산 — 조기퇴근 차감을 따로 하지 않는다
             deduct_on = bool(emp.get("early_leave_deduct", True))
             start = str(emp.get("early_leave_deduct_from") or EARLY_LEAVE_DEFAULT_FROM)
-            hourly = s.hourly_wage
+            hourly = self._ordinary_hourly(s, emp)
             days_info: list[dict] = []
             total_amt = 0
             total_tenths = 0
@@ -1951,6 +1954,17 @@ class PayrollApp:
             })
 
     # ---------------- v1.4 달력 일별 금액 (그날 번 돈) ----------------
+    @staticmethod
+    def _ordinary_hourly(s: Any, emp: dict) -> Optional[int]:
+        """유효 통상시급(정수 원) — 엔진 값 우선, 비어 있으면 직원 마스터 hourly_wage.
+
+        조기퇴근 무급 차감과 달력 일별 금액이 항상 같은 시급을 쓰도록 한 곳에서 읽는다.
+        """
+        if s.hourly_wage is not None:
+            return int(s.hourly_wage)
+        v = _to_int_or_none((emp or {}).get("hourly_wage"))
+        return v if (v is not None and v > 0) else None
+
     def _attach_daily_pay(self, res: Any) -> None:
         """v1.4 달력 일별 금액 — 엔진 무수정, 앱 레이어에서 그날 번 돈과 근거 1줄을 계산한다.
 
@@ -1974,8 +1988,7 @@ class PayrollApp:
             hm = getattr(s, "_hourly", None)
             is_hourly = (getattr(s, "_work_type", "") == "시급제") or (work_type_of(emp) == "시급제")
             if is_hourly:
-                rate: Optional[int] = int(hm["rate"]) if hm else (
-                    int(s.hourly_wage) if s.hourly_wage is not None else None)
+                rate: Optional[int] = int(hm["rate"]) if hm else self._ordinary_hourly(s, emp)
                 manual_h = hm.get("manual_hours") if hm else None
                 for d in res.days:
                     if d.name != s.name:
@@ -2007,7 +2020,7 @@ class PayrollApp:
                 continue
 
             # 월급제 · 수습 90%
-            hourly = s.hourly_wage  # 앱이 확정한 통상시급 정수 (None = 미확정)
+            hourly = self._ordinary_hourly(s, emp)  # 조기퇴근 차감과 같은 유효 통상시급
             try:
                 prob_rate = float(emp.get("probation_rate", s.probation_rate) or 1.0)
             except Exception:
@@ -2991,7 +3004,7 @@ class PayrollApp:
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    server_version = "HangangPayroll/1.4"
+    server_version = "HangangPayroll/1.4.1"
 
     @property
     def app(self) -> PayrollApp:
@@ -3216,7 +3229,7 @@ def _probe_existing(host: str, port: int) -> bool:
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    ap = argparse.ArgumentParser(description="한강점 급여 정산기 v1.4 (로컬 전용)")
+    ap = argparse.ArgumentParser(description="한강점 급여 정산기 v1.4.1 (로컬 전용)")
     ap.add_argument("--port", type=int, default=int(os.environ.get("HANGANG_PORT", DEFAULT_PORT)))
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--data-dir", default=os.environ.get("HANGANG_DATA_DIR") or None)

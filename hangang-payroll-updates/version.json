@@ -1,16 +1,16 @@
 {
-  "version": "1.4.0",
+  "version": "1.4.1",
   "min_launcher": "1.3",
   "released": "2026-12-22",
-  "notes": "달력 일별 금액(그날 번 돈) 표시 · 시급/월급·수습 90%·조기퇴근·야간·연장 반영 · 코드 전용 자동 업데이트",
+  "notes": "달력 일별 금액(그날 번 돈) · 일별 금액과 조기퇴근 차감이 같은 통상시급 사용 · 업데이트 후 재시작 전에는 재시작 안내 표시",
   "files": {
     "app_server.py": {
-      "sha256": "900b67babb10fe28a72bfcbe62ca8a284eed0dbcbe30bc35ed33a79740e1e458",
-      "size": 170443
+      "sha256": "a40cbbc1867d759543d39c8ae93cbce02bd612c6e5e399ecdd0ca3a453bc981b",
+      "size": 171306
     },
     "static/index.html": {
-      "sha256": "3083573c20cdcdb7cf4b0de02a74201d53714e2cb4afad3c5d3cf6b5ba483866",
-      "size": 118229
+      "sha256": "9ede2aa05e967c3530e80548f0865e1917c693f6e430318de74da4e5abd2bab1",
+      "size": 119156
     },
     "static/favicon.svg": {
       "sha256": "029ee027acd1104df9d5fca672a1838d9ce9847149b50be6da43a5d660758382",

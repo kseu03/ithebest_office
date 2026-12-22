@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 <link rel="alternate icon" href="/favicon.ico">
-<title>한강점 급여 정산기 v1.4</title>
+<title>한강점 급여 정산기 v1.4.1</title>
 <style>
 :root{
   --bg:#F5F6F8; --surface:#FFFFFF; --ink:#17191C; --ink2:#333A42; --muted:#646B75;
@@ -437,7 +437,7 @@ table.summary tfoot td:first-child{padding-left:20px;text-align:left}
   <div class="topbar-in">
     <div class="brand">
       <div class="brand-text">
-        <h1>한강점 급여 정산기 v1.4</h1>
+        <h1>한강점 급여 정산기 v1.4.1</h1>
         <p>아우어베이커리 여의도 한강공원점 · 세전 금액 기준 · 계산은 이 컴퓨터 안에서만</p>
       </div>
     </div>
@@ -1031,11 +1031,13 @@ function dayCell(d, mode, emp) {
 
   const early = d.early && d.early.eligible ? d.early : null;
   const approxPay = !(emp && emp.work_type === "시급제");
-  const payLine = d.daily_pay == null
+  // v1.4.1: 예전(v1.3) 서버가 메모리에 남아 daily_pay 필드 자체가 없을 때는 '시급 미확정'을 잘못 띄우지 않는다
+  const hasPayField = Object.prototype.hasOwnProperty.call(d, "daily_pay");
+  const payLine = !hasPayField ? "" : (d.daily_pay == null
     ? `<div class="c-pay none" title="${esc(d.daily_pay_note || "통상시급을 넣으면 바로 계산됩니다")}">시급 미확정</div>`
     : (d.daily_pay > 0
         ? `<div class="c-pay" title="${esc(d.daily_pay_note || "")}">${approxPay ? "약 " : ""}${num(d.daily_pay)}원</div>`
-        : "");
+        : ""));
   const clickable = d.in_employment && (d.is_off || d.special || !!early);
   const attrs = clickable ? ` data-day-cell="${esc(d.date)}" data-name="${esc(d.name)}"` : "";
   const tip = d.special ? `눌러서 특수 유급일 변경·해제` : (d.is_off ? "눌러서 특수 유급일(예비군·연차·공가·병가) 지정" : (early ? "눌러서 조기퇴근 처리(무급 차감 ↔ 회사 지시) 바꾸기" : ""));
@@ -1155,10 +1157,16 @@ function renderCalendar() {
 
   const excludedNote = R.excluded.length
     ? `<div class="mode-note">이번 달 계산 제외: ${R.excluded.map((x) => `<b>${esc(x.name)}</b> (${esc(x.reason)})`).join(", ")}</div>` : "";
+  // v1.4.1: 새 화면만 먼저 열리고 프로그램(검은 창)이 아직 재시작되지 않은 경우(옛 서버 payload — daily_pay 없음)
+  const needsRestart = R.days.length > 0 && !Object.prototype.hasOwnProperty.call(R.days[0], "daily_pay");
+  const restartNote = needsRestart
+    ? `<div class="notice-warn" style="margin:0 4px 10px">새 화면(v1.4.1)은 열렸지만 <b>프로그램(검은 창)이 아직 다시 시작되지 않았어요.</b> 검은 창을 닫고 [실행하기]를 다시 누르면 날짜별 금액이 표시됩니다. (지금 보이는 화면은 이전 버전 서버가 계산한 값입니다)</div>`
+    : "";
 
   return `
   <div class="emp-chips">${chips}</div>
   ${excludedNote}
+  ${restartNote}
   <div class="mode-note" style="margin:0 4px 10px">휴무(기록 없음) 칸을 누르면 <b>예비군 · 연차 · 공가·병가(유급 8H)</b>로 지정할 수 있고, 이미 지정된 칸을 다시 누르면 변경·해제할 수 있습니다.</div>
 
   <div class="formula-box">
@@ -1759,9 +1767,10 @@ async function applyUpdate() {
     const res = await fetch("/api/update/apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
     const data = await res.json();
     if (!data || data.ok === false) throw new Error((data && data.error) || "업데이트하지 못했습니다.");
-    $("updateBannerText").textContent = data.message || "업데이트 완료 — 프로그램을 다시 열어 주세요";
+    const msg = (data.message || "업데이트 완료 — 프로그램을 다시 열어 주세요") + " (검은 창을 닫고 [실행하기]를 다시 눌러 주세요)";
+    $("updateBannerText").textContent = msg;
     btn.hidden = true;
-    toast(data.message || "업데이트 완료 — 프로그램을 다시 열어 주세요");
+    toast(msg);
   } catch (e) {
     toast(e.message, true);
     btn.disabled = false; btn.textContent = "지금 업데이트";
