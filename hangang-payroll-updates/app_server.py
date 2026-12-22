@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""아우어베이커리 여의도 한강점 · 급여 정산기 v1.3 — 100% 로컬 웹 서버.
+"""아우어베이커리 여의도 한강점 · 급여 정산기 v1.4 — 100% 로컬 웹 서버.
 
 - 표준 라이브러리(http.server · json · threading · webbrowser)만으로 동작한다.
 - 계산·엑셀 생성은 work/hangang-payroll 의 검증된 엔진(payroll_engine.py · generate_excel.py)을
@@ -24,6 +24,10 @@
 - v1.3: 코드 전용 자동 업데이트 — 공개 version.json 을 확인해 새 버전이 있으면 배너를 띄우고,
   [지금 업데이트]를 누르면 파일별 SHA-256 을 검증한 뒤 코드 파일만 .bak 백업 후 교체한다.
   data/ · employees.json · overrides.json 은 절대 건드리지 않는다.
+- v1.4: 달력 일별 금액(daily_pay · daily_pay_note) — 직원별 달력 각 칸 맨 아래에 그날 번 돈.
+  시급제 = round(인정 H × 시급) · 월급제/수습 = min(인정 H, 8H) × 그날 유효 통상시급(수습 90%는 ×90%)
+  + 예정 야간수당 + 별도 연장 추가수당(점장 등 제외 대상 0원) · 특수 유급일 = 8H × 유효시급 · 휴무 0(숨김).
+  엔진 무수정 — 앱 레이어에서 계산해 내려보낸다(월 총액과는 주휴·일할 차이로 소액 다를 수 있음).
 """
 from __future__ import annotations
 
@@ -51,8 +55,8 @@ from pathlib import Path
 from typing import Any, Optional
 
 APP_ID = "HangangPayroll"
-APP_VERSION = "1.3.0"
-APP_TITLE = "아우어베이커리 여의도 한강점 · 급여 정산기 v1.3"
+APP_VERSION = "1.4.0"
+APP_TITLE = "아우어베이커리 여의도 한강점 · 급여 정산기 v1.4"
 STORE_NAME = "아우어베이커리 여의도 한강공원점"
 DEFAULT_PORT = 8765
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20MB
@@ -79,6 +83,16 @@ EARLY_LEAVE_DEFAULT_FROM = "2026-12-01"   # 이 날짜 전날(2026-11 이하)은
 EARLY_LEAVE_MIN_MINUTES = 10               # 10분 미만 차이는 지각·반올림 중복을 막기 위해 무시
 EARLY_LEAVE_SOLAY_HOURS = 8.0              # 1일 소정근로시간(무급 휴게 제외)
 EARLY_LEAVE_OVERRIDE_MODES = ("auto", "company")  # auto=자율 조기퇴근(무급 차감), company=회사 지시(미차감)
+
+# --- v1.4 달력 일별 금액(그날 번 돈) ---------------------------------------------------
+DAILY_PAY_BASE_HOURS = 8.0   # 일별 금액 = min(그날 인정근로시간, 8H) × 유효 통상시급
+def _fmt_h(v: Any) -> str:
+    """안내 문구용 시간 표시 — 소수점 4자리까지(뒤 0은 생략: 8 · 7.6 · 5.9667)."""
+    try:
+        s = f"{round(float(v), 4):.4f}".rstrip("0").rstrip(".")
+        return s or "0"
+    except Exception:
+        return "0"
 
 
 def _find_engine_dir(app_dir: Path) -> Path:
@@ -1936,6 +1950,145 @@ class PayrollApp:
                 "note": "8H−인정근로−지각분(10분 미만 무시 · 0.1H 단위) × 통상시급",
             })
 
+    # ---------------- v1.4 달력 일별 금액 (그날 번 돈) ----------------
+    def _attach_daily_pay(self, res: Any) -> None:
+        """v1.4 달력 일별 금액 — 엔진 무수정, 앱 레이어에서 그날 번 돈과 근거 1줄을 계산한다.
+
+        - 시급제(알바): round(그날 인정근로시간 × 시급) · 특수 유급일은 round(유급 H × 시급)
+        - 월급제 / 수습 90%: 그날의 유효 통상시급(수습 기간인 날은 round(통상시급 × 90%),
+          수습 종료일(probation_end) 다음 날부터 100%) × min(인정근로시간, 8H)
+          + 그날 예정 야간수당(야간 H × 유효시급 × 0.5)
+          + 그날 별도 연장 추가수당(30분당 5,000원 · 별도 추가수당 제외 대상인 점장 등은 0원)
+        - 특수 유급일(예비군·연차·공가·병가): round(8H × 유효시급) · note "특수 유급일 8H"
+        - 일반 휴무(기록 없음)·재직 전후 날: 0 (화면에는 숨김)
+        - 통상시급 미확정(None): None (화면에 '시급 미확정')
+        주휴·일할·휴일 1.5배 차이로 월 세전 합계와는 소액 다를 수 있다(달력 하단 범례에 안내).
+        """
+        emp_by = {e["name"]: e for e in (self._employees_data.get("employees") or [])}
+        for d in res.days:
+            d._daily_pay = 0
+            d._daily_pay_note = ""
+
+        for s in res.employees:
+            emp = emp_by.get(s.name, {})
+            hm = getattr(s, "_hourly", None)
+            is_hourly = (getattr(s, "_work_type", "") == "시급제") or (work_type_of(emp) == "시급제")
+            if is_hourly:
+                rate: Optional[int] = int(hm["rate"]) if hm else (
+                    int(s.hourly_wage) if s.hourly_wage is not None else None)
+                manual_h = hm.get("manual_hours") if hm else None
+                for d in res.days:
+                    if d.name != s.name:
+                        continue
+                    sp = getattr(d, "_special", None)
+                    if sp:
+                        hours = float(sp.get("hours") or SPECIAL_DAY_HOURS)
+                        if rate is None:
+                            d._daily_pay = None
+                            d._daily_pay_note = "특수 유급일 8H · 시급 미확정"
+                        else:
+                            pay = pe.round_half_up(pe.D(rate) * pe.D(str(hours)))
+                            d._daily_pay = pay
+                            d._daily_pay_note = f"특수 유급일 {hours:g}H × {rate:,}원 = {pay:,}원"
+                        continue
+                    if not d.has_record or d.work_h is None:
+                        continue
+                    if rate is None:
+                        d._daily_pay = None
+                        d._daily_pay_note = "시급 미확정"
+                        continue
+                    pay = pe.round_half_up(pe.D(rate) * pe.D(str(d.work_h)))
+                    note = f"인정 {_fmt_h(d.work_h)}H × {rate:,}원 = {pay:,}원"
+                    if manual_h is not None:
+                        note += (f" · 수동 {float(manual_h):g}H 기준 월액 {int(hm['amount']):,}원"
+                                 "(일별은 출퇴근 기록 기준)")
+                    d._daily_pay = pay
+                    d._daily_pay_note = note
+                continue
+
+            # 월급제 · 수습 90%
+            hourly = s.hourly_wage  # 앱이 확정한 통상시급 정수 (None = 미확정)
+            try:
+                prob_rate = float(emp.get("probation_rate", s.probation_rate) or 1.0)
+            except Exception:
+                prob_rate = 1.0
+            is_prob_emp = (bool(emp.get("probation", False)) or prob_rate < 1.0
+                           or "수습" in str(emp.get("contract", "") or ""))
+            p_end: Optional[date] = None
+            if emp.get("probation_end"):
+                try:
+                    p_end = date.fromisoformat(str(emp["probation_end"]))
+                except Exception:
+                    p_end = None
+
+            def _eff(day_str: str) -> tuple[Optional[int], bool]:
+                """그날의 유효 통상시급과 수습 90% 적용 여부 — 수습 종료일 다음 날부터 100%."""
+                if hourly is None:
+                    return None, False
+                if is_prob_emp and prob_rate < 1.0:
+                    dd = date.fromisoformat(day_str)
+                    if p_end is None or dd <= p_end:
+                        oh = int(pe.round_half_up(pe.D(int(hourly)) * pe.D(str(prob_rate))))
+                        return oh, True
+                return int(hourly), False
+
+            for d in res.days:
+                if d.name != s.name:
+                    continue
+                sp = getattr(d, "_special", None)
+                if sp:
+                    hours = float(sp.get("hours") or SPECIAL_DAY_HOURS)
+                    oh, _prob = _eff(d.date)
+                    if oh is None:
+                        d._daily_pay = None
+                        d._daily_pay_note = "특수 유급일 8H · 시급 미확정"
+                    else:
+                        d._daily_pay = pe.round_half_up(pe.D(oh) * pe.D(str(hours)))
+                        d._daily_pay_note = "특수 유급일 8H"
+                    continue
+                if not d.has_record or d.work_h is None:
+                    continue
+                oh, prob_day = _eff(d.date)
+                if oh is None:
+                    d._daily_pay = None
+                    d._daily_pay_note = "시급 미확정"
+                    continue
+                hours = min(float(d.work_h), DAILY_PAY_BASE_HOURS)
+                base = pe.round_half_up(pe.D(oh) * pe.D(str(round(hours, 4))))
+                if prob_day:
+                    first = f"수습 90% {oh:,}원 × {_fmt_h(hours)}H = {base:,}원"
+                else:
+                    first = f"인정 {_fmt_h(hours)}H × {oh:,}원 = {base:,}원"
+                if float(d.work_h) > DAILY_PAY_BASE_HOURS + 0.001:
+                    first += f"(실근무 {_fmt_h(d.work_h)}H 중 8H 기준)"
+                parts: list[str] = [first]
+                if (int(d.late_min or 0) > 0 and not s.lateness_exempt
+                        and float(d.work_h) < DAILY_PAY_BASE_HOURS - 0.001):
+                    parts.append(f"지각 {int(d.late_min)}분 반영")
+                early = getattr(d, "_early", None) or {}
+                if early.get("eligible"):
+                    eh = float(early.get("h", 0.0) or 0.0)
+                    if early.get("mode") == "company":
+                        parts.append(f"조기퇴근 {eh:g}H 회사 지시(미차감) — 월 총액은 차감 없음")
+                    elif early.get("waiting_wage"):
+                        parts.append(f"조기퇴근 {eh:g}H 반영 · 시급 미확정")
+                    else:
+                        parts.append(f"조기퇴근 {eh:g}H 반영(무급 차감)")
+                total = base
+                nh = float(d.night_sched_h or 0.0)
+                if nh > 0:
+                    n_pay = pe.round_half_up(pe.D(oh) * pe.D(str(nh)) * pe.D("0.5"))
+                    total += n_pay
+                    parts.append(f"야간 {nh:g}H × 0.5 = +{n_pay:,}원")
+                if int(d.ot_recognized_min or 0) > 0:
+                    if bool(getattr(d, "_ot_exempt", False)):
+                        parts.append(f"연장 {float(d.ot_recognized_min) / 60.0:g}H 추가수당 제외(점장)")
+                    elif int(d.ot_pay or 0) > 0:
+                        total += int(d.ot_pay)
+                        parts.append(f"연장 추가수당 +{int(d.ot_pay):,}원")
+                d._daily_pay = total
+                d._daily_pay_note = " · ".join(parts)
+
     # ---------------- 계산 ----------------
     def recompute(self) -> None:
         with self.lock:
@@ -1979,6 +2132,7 @@ class PayrollApp:
             decisions = (self.decisions.get("months") or {}).get(mk) or {}
             mode = self.state.get("holiday_mode", "count_diff")
             self._apply(res, mk, mode, decisions)
+            self._attach_daily_pay(res)
             self._result = res
             self._generation += 1
 
@@ -2078,6 +2232,9 @@ class PayrollApp:
             "special": getattr(d, "_special", None),
             "early": (dict(getattr(d, "_early", None)) if getattr(d, "_early", None) else None),
             "early_eligible": bool((getattr(d, "_early", None) or {}).get("eligible")),
+            # v1.4 달력 일별 금액 — 그날 번 돈(정수 원 · None=시급 미확정) 과 근거 1줄
+            "daily_pay": getattr(d, "_daily_pay", 0),
+            "daily_pay_note": getattr(d, "_daily_pay_note", ""),
         }
         if d.holiday_target and d.has_record and hourly:
             h8 = round(min(d.work_h or 0.0, 8.0), 4)
@@ -2834,7 +2991,7 @@ class PayrollApp:
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    server_version = "HangangPayroll/1.3"
+    server_version = "HangangPayroll/1.4"
 
     @property
     def app(self) -> PayrollApp:
@@ -3059,7 +3216,7 @@ def _probe_existing(host: str, port: int) -> bool:
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    ap = argparse.ArgumentParser(description="한강점 급여 정산기 v1.3 (로컬 전용)")
+    ap = argparse.ArgumentParser(description="한강점 급여 정산기 v1.4 (로컬 전용)")
     ap.add_argument("--port", type=int, default=int(os.environ.get("HANGANG_PORT", DEFAULT_PORT)))
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--data-dir", default=os.environ.get("HANGANG_DATA_DIR") or None)

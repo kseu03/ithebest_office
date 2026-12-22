@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 <link rel="alternate icon" href="/favicon.ico">
-<title>한강점 급여 정산기 v1.3</title>
+<title>한강점 급여 정산기 v1.4</title>
 <style>
 :root{
   --bg:#F5F6F8; --surface:#FFFFFF; --ink:#17191C; --ink2:#333A42; --muted:#646B75;
@@ -346,6 +346,11 @@ table.summary tfoot td:first-child{padding-left:20px;text-align:left}
   text-underline-offset:2px;cursor:pointer;padding:4px 6px}
 .top-link:hover{color:var(--ink)}
 
+/* ---------- v1.4 달력 일별 금액 (그날 번 돈) ---------- */
+.c-pay{margin-top:auto;padding-top:3px;font-size:11.5px;font-weight:600;color:#374151;
+  font-variant-numeric:tabular-nums;line-height:1.3;letter-spacing:-0.01em;white-space:nowrap}
+.c-pay.none{color:var(--muted);font-weight:500;font-size:11px}
+
 /* ---------- v1.3 조기퇴근 표시 ---------- */
 .c-early{font-size:11px;color:var(--red-d);font-weight:600;font-variant-numeric:tabular-nums}
 .c-early.co{color:var(--muted);font-weight:500}
@@ -419,6 +424,7 @@ table.summary tfoot td:first-child{padding-left:20px;text-align:left}
   .cal-cell{min-height:92px;padding:6px;font-size:11.5px}
   .c-day{font-size:13px}
   .c-ref,.c-ot,.c-otoff,.c-late,.c-vs{font-size:10px}
+  .c-pay{font-size:10px}
   .top-actions{width:100%}
   .top-actions .btn{flex:1}
 }
@@ -431,7 +437,7 @@ table.summary tfoot td:first-child{padding-left:20px;text-align:left}
   <div class="topbar-in">
     <div class="brand">
       <div class="brand-text">
-        <h1>한강점 급여 정산기 v1.3</h1>
+        <h1>한강점 급여 정산기 v1.4</h1>
         <p>아우어베이커리 여의도 한강공원점 · 세전 금액 기준 · 계산은 이 컴퓨터 안에서만</p>
       </div>
     </div>
@@ -1013,7 +1019,7 @@ function statusChip(d) {
   return `<span class="c-status ${cls}">${esc(label)}</span>`;
 }
 
-function dayCell(d, mode) {
+function dayCell(d, mode, emp) {
   const cls = ["cal-cell"];
   if (d.day_kind === "공휴일") cls.push("holiday");
   else if (d.day_kind === "토") cls.push("sat");
@@ -1024,6 +1030,12 @@ function dayCell(d, mode) {
   if (d.has_record && !d.special) cls.push("worked");
 
   const early = d.early && d.early.eligible ? d.early : null;
+  const approxPay = !(emp && emp.work_type === "시급제");
+  const payLine = d.daily_pay == null
+    ? `<div class="c-pay none" title="${esc(d.daily_pay_note || "통상시급을 넣으면 바로 계산됩니다")}">시급 미확정</div>`
+    : (d.daily_pay > 0
+        ? `<div class="c-pay" title="${esc(d.daily_pay_note || "")}">${approxPay ? "약 " : ""}${num(d.daily_pay)}원</div>`
+        : "");
   const clickable = d.in_employment && (d.is_off || d.special || !!early);
   const attrs = clickable ? ` data-day-cell="${esc(d.date)}" data-name="${esc(d.name)}"` : "";
   const tip = d.special ? `눌러서 특수 유급일 변경·해제` : (d.is_off ? "눌러서 특수 유급일(예비군·연차·공가·병가) 지정" : (early ? "눌러서 조기퇴근 처리(무급 차감 ↔ 회사 지시) 바꾸기" : ""));
@@ -1040,7 +1052,9 @@ function dayCell(d, mode) {
   }
   if (d.special) {
     inner += `<div class="c-special"><strong>${esc(d.special.type)}</strong><span>유급 ${fmtH(d.special.hours)}H</span><em>눌러서 변경</em></div>`;
-    return `<div class="${cls.join(" ")}"${attrs} title="${esc(d.date)} · ${esc(tip)}">${inner}</div>`;
+    inner += payLine;
+    const spTip = `${d.date} · ${tip}${d.daily_pay_note ? " · 일별 금액: " + d.daily_pay_note : ""}`;
+    return `<div class="${cls.join(" ")}"${attrs} title="${esc(spTip)}">${inner}</div>`;
   }
   if (d.is_off) {
     inner += `<div class="c-off">휴무<span>기록 없음</span></div><div class="c-pick">눌러서 특수 유급일</div>`;
@@ -1069,7 +1083,8 @@ function dayCell(d, mode) {
     else if (early.waiting_wage) inner += `<div class="c-early">조기퇴근 −${fmtH1(early.h)}H · 시급 미확정</div>`;
     else inner += `<div class="c-early">조기퇴근 −${fmtH1(early.h)}H (−${num(early.amount)}원)</div>`;
   }
-  const tipAll = [d.date, d.scheduled_in ? `예정 ${d.scheduled_in}–${d.scheduled_out}` : "", (d.flags || []).join(" / "), d.note].filter(Boolean).join(" · ");
+  inner += payLine;
+  const tipAll = [d.date, d.scheduled_in ? `예정 ${d.scheduled_in}–${d.scheduled_out}` : "", (d.flags || []).join(" / "), d.note, d.daily_pay_note ? `일별 금액: ${d.daily_pay_note}` : ""].filter(Boolean).join(" · ");
   return `<div class="${cls.join(" ")}"${attrs} title="${esc(tipAll)}${clickable && !isOffSpecial(d) ? " · " + esc(tip) : ""}">${inner}</div>`;
   function isOffSpecial(x) { return !!(x.special || x.is_off); }
 }
@@ -1105,7 +1120,7 @@ function renderCalendar() {
   const offset = (first.getDay() + 6) % 7; // 월요일 시작
   let cells = "";
   for (let i = 0; i < offset; i++) cells += `<div class="cal-cell empty"></div>`;
-  for (const d of days) cells += dayCell(d, mode);
+  for (const d of days) cells += dayCell(d, mode, e);
 
   // 기준 휴무 vs 실제 휴무 — 개수 비교 논리를 한 줄로 보여 준다
   const cmpPill = mode === "red_day_15x"
@@ -1169,6 +1184,7 @@ function renderCalendar() {
       <span><i class="lg c15">단축</i>단축근무</span>
       <span><i class="lg c15" style="color:var(--red-d);border-color:#E3BCBC">조퇴</i>조퇴·조기 퇴근</span>
       <span><i class="lg c15" style="color:var(--red-d);border-color:#E3BCBC">조기퇴근 −N.NH</i>조기퇴근 무급 차감 (칸을 누르면 회사 지시로 전환)</span>
+      <span class="muted">일별 금액 = 그날 실제 일한 시간 × 통상시급 + 야간/연장(점장 제외) · 월급제 주휴·일할 차이로 월 총액과 소액 다를 수 있음</span>
       <span class="muted">8H 대비 = 실제 근무시간 − 8시간(휴게 1시간 제외)</span>
     </div>
   </div>`;
