@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""아우어베이커리 여의도 한강점 · 급여 정산기 v1.4.1 — 100% 로컬 웹 서버.
+"""아우어베이커리 여의도 한강점 · 급여 정산기 v1.4.2 — 100% 로컬 웹 서버.
 
 - 표준 라이브러리(http.server · json · threading · webbrowser)만으로 동작한다.
 - 계산·엑셀 생성은 work/hangang-payroll 의 검증된 엔진(payroll_engine.py · generate_excel.py)을
@@ -31,6 +31,10 @@
 - v1.4.1: 일별 금액과 조기퇴근 차감이 같은 유효 통상시급(_ordinary_hourly: 엔진 값 우선,
   비면 직원 마스터 hourly_wage)을 쓰도록 통일. 구버전(v1.3) 서버가 메모리에 남은 채 새 화면만
   열렸을 때(daily_pay 필드 없음) '시급 미확정'을 잘못 보여 주지 않고 재시작 안내만 띄운다.
+- v1.4.2: 2026-12부터 전 직원 별도 추가근무수당(30분당 5,000원) 미적용 → 0원.
+  employees.json 의 overtime_exempt 여부와 무관하게 2026-12 이후 달은 전 직원 0원이고,
+  2026-11 이하 달은 기존 설정 그대로 보존한다(11월 공식 명세서 세전 11,186,057원 · 별도 25,000원).
+  달력의 연장 배지·인정시간은 참고로 남기고 '추가수당 없음(12월~)' 문구, 일별 금액·엑셀 합계도 0원.
 """
 from __future__ import annotations
 
@@ -58,8 +62,8 @@ from pathlib import Path
 from typing import Any, Optional
 
 APP_ID = "HangangPayroll"
-APP_VERSION = "1.4.1"
-APP_TITLE = "아우어베이커리 여의도 한강점 · 급여 정산기 v1.4.1"
+APP_VERSION = "1.4.2"
+APP_TITLE = "아우어베이커리 여의도 한강점 · 급여 정산기 v1.4.2"
 STORE_NAME = "아우어베이커리 여의도 한강공원점"
 DEFAULT_PORT = 8765
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20MB
@@ -86,6 +90,10 @@ EARLY_LEAVE_DEFAULT_FROM = "2026-12-01"   # 이 날짜 전날(2026-11 이하)은
 EARLY_LEAVE_MIN_MINUTES = 10               # 10분 미만 차이는 지각·반올림 중복을 막기 위해 무시
 EARLY_LEAVE_SOLAY_HOURS = 8.0              # 1일 소정근로시간(무급 휴게 제외)
 EARLY_LEAVE_OVERRIDE_MODES = ("auto", "company")  # auto=자율 조기퇴근(무급 차감), company=회사 지시(미차감)
+
+# --- v1.4.2 별도 추가근무수당 12월부터 미적용 --------------------------------------------
+OVERTIME_ZERO_FROM = "2026-12"   # 이 달(YYYY-MM)부터 전 직원 별도 추가근무수당(30분당 5,000원) 0원
+OVERTIME_ZERO_NOTE = "12월부터 미적용"   # 화면·엑셀 공통 작은 안내 문구
 
 # --- v1.4 달력 일별 금액(그날 번 돈) ---------------------------------------------------
 DAILY_PAY_BASE_HOURS = 8.0   # 일별 금액 = min(그날 인정근로시간, 8H) × 유효 통상시급
@@ -348,7 +356,11 @@ def build_emp_meta_for_app(res: Any, ov: dict, mode: str) -> dict:
             memos.append("통상시급 미확정 — 야간·휴일·지각 공제 보류")
         if getattr(s, "_overtime_exempt", False):
             raw_ot = int(getattr(s, "_ot_raw_total", 0) or 0)
-            memos.append("별도 추가근무수당 제외 대상(점장 등) → 0원" + (f" (원래 {raw_ot:,}원)" if raw_ot else ""))
+            if getattr(s, "_ot_rule_zero", False):
+                if raw_ot:
+                    memos.append(f"별도 추가근무수당 12월부터 미적용 → 0원 (원래 {raw_ot:,}원)")
+            else:
+                memos.append("별도 추가근무수당 제외 대상(점장 등) → 0원" + (f" (원래 {raw_ot:,}원)" if raw_ot else ""))
         elif s.overtime_total:
             memos.append(f"별도 추가근무수당 {s.overtime_total:,}원(합계 미포함)")
         # v1.3 자율 조기퇴근 무급 차감
@@ -382,7 +394,12 @@ def build_emp_meta_for_app(res: Any, ov: dict, mode: str) -> dict:
         meta[s.name]["one_line"] = one
 
         if getattr(s, "_overtime_exempt", False):
-            meta[s.name]["ot_one_line"] = "별도 추가수당 제외 대상 (0원)"
+            if getattr(s, "_ot_rule_zero", False):
+                raw_ot = int(getattr(s, "_ot_raw_total", 0) or 0)
+                meta[s.name]["ot_one_line"] = ("12월부터 미적용 (0원)"
+                                               + (f" · 원래 {raw_ot:,}원" if raw_ot else ""))
+            else:
+                meta[s.name]["ot_one_line"] = "별도 추가수당 제외 대상 (0원)"
         elif s.overtime_total:
             ot_min = sum(d.ot_recognized_min for d in res.days if d.name == s.name)
             meta[s.name]["ot_one_line"] = f"{s.separate_ot_days}일 · 인정 {ot_min}분"
@@ -413,7 +430,10 @@ def build_emp_meta_for_app(res: Any, ov: dict, mode: str) -> dict:
         tag = f"{e.name} {e.date[5:] if len(e.date) == 10 else e.date}".strip()
         lines.append(f"· [{e.kind}] {tag}: {_short(e.text, 66)}")
     n_off = sum(1 for d in res.days if d.status.startswith("기록없음"))
-    lines.append(f"· 빈 출퇴근 {n_off}일은 결근이 아닌 '기록 없음(잠정 휴무)'입니다. 별도 추가근무수당 {t['overtime_separate']:,}원은 세전 합계에 넣지 않았습니다.")
+    if f"{res.year:04d}-{res.month:02d}" >= OVERTIME_ZERO_FROM:
+        lines.append(f"· 빈 출퇴근 {n_off}일은 결근이 아닌 '기록 없음(잠정 휴무)'입니다. 별도 추가근무수당은 12월부터 전 직원 미적용(0원)이라 세전 합계에 넣지 않았습니다.")
+    else:
+        lines.append(f"· 빈 출퇴근 {n_off}일은 결근이 아닌 '기록 없음(잠정 휴무)'입니다. 별도 추가근무수당 {t['overtime_separate']:,}원은 세전 합계에 넣지 않았습니다.")
     el_total = int(t.get("early_leave", 0) or 0)
     if el_total:
         lines.append(
@@ -425,18 +445,30 @@ def build_emp_meta_for_app(res: Any, ov: dict, mode: str) -> dict:
     meta["_dashboard_lines"] = lines
 
     # ---- 추가근무수당 한눈에 보기 박스 ----
+    ot_rule_zero = f"{res.year:04d}-{res.month:02d}" >= OVERTIME_ZERO_FROM
     ot_people = [f"{s.name} {s.overtime_total:,}" for s in res.employees if s.overtime_total]
-    ot_exempt = [s.name for s in res.employees if getattr(s, "_overtime_exempt", False)]
+    ot_exempt = [s.name for s in res.employees
+                 if getattr(s, "_overtime_exempt", False) and not getattr(s, "_ot_rule_zero", False)]
     ot_days = sum(1 for d in res.days if d.ot_pay > 0)
-    ot_lines = [
-        f"① 지급 대상 {ot_days}일 · 총 {t['overtime_separate']:,}원 (급여 합계 미포함 별도 지급)",
-        "② " + (" · ".join(ot_people) if ot_people else "지급 대상 없음") + "원"
-        + (f"  (별도 추가수당 제외 대상: {', '.join(ot_exempt)})" if ot_exempt else ""),
-        "③ 인정 = 예정 퇴근 후 첫 30분 제외, 이후 30분 단위(30분당 5,000원)",
-    ]
+    if ot_rule_zero:
+        raw_people = [f"{s.name} {int(getattr(s, '_ot_raw_total', 0) or 0):,}"
+                      for s in res.employees if int(getattr(s, "_ot_raw_total", 0) or 0) > 0]
+        ot_lines = [
+            f"① 12월부터 전 직원 별도 추가근무수당 미적용 · 총 {t['overtime_separate']:,}원 (급여 합계 미포함)",
+            "② 지급 대상 없음" + (f"  (연장 기록 참고: {' · '.join(raw_people)}원)" if raw_people else ""),
+            "③ 2026-12부터는 연장 인정시간 배지만 참고로 남기고 추가수당은 0원입니다",
+        ]
+    else:
+        ot_lines = [
+            f"① 지급 대상 {ot_days}일 · 총 {t['overtime_separate']:,}원 (급여 합계 미포함 별도 지급)",
+            "② " + (" · ".join(ot_people) if ot_people else "지급 대상 없음") + "원"
+            + (f"  (별도 추가수당 제외 대상: {', '.join(ot_exempt)})" if ot_exempt else ""),
+            "③ 인정 = 예정 퇴근 후 첫 30분 제외, 이후 30분 단위(30분당 5,000원)",
+        ]
     legal = 0.0
     for s in res.employees:
-        if s.hourly_wage and s.overtime_total > 0:
+        has_ot = bool(s.overtime_total > 0 or (ot_rule_zero and int(getattr(s, "_ot_raw_total", 0) or 0) > 0))
+        if s.hourly_wage and has_ot:
             recog_h = sum(d.ot_recognized_min for d in res.days if d.name == s.name) / 60.0
             legal += float(s.hourly_wage) * recog_h * 1.5
     if legal > 0:
@@ -854,11 +886,13 @@ def patch_probation_split_workbooks(res: Any, out_payroll: Path) -> None:
 
 
 def patch_overtime_exempt_workbooks(res: Any, out_payroll: Path, out_overtime: Path) -> None:
-    """v1.2 별도 추가근무수당 제외(점장 등) — 생성된 엑셀 2개의 지급 수식만 0원으로 맞춘다.
+    """v1.2/v1.4.2 별도 추가근무수당 0원 처리 — 생성된 엑셀 2개의 지급 수식만 0원으로 맞춘다.
 
+    v1.2: 직원별 제외(점장 등) — overtime_exempt.
+    v1.4.2: 2026-12부터는 전 직원(_ot_rule_zero) 이 대상.
     엔진 파일(generate_excel.py)은 무수정: 엑셀은 칸마다 수식으로 다시 계산하므로,
     제외 직원 행의 인정분·지급액 칸을 0으로 바꿔야 합계·검산·한눈에 보기가 모두 0원으로 일관된다.
-    (원래 초과근무 시간·초과 분은 참고로 남기고, 비고에 '별도 추가수당 제외 대상'을 적는다.)
+    (원래 초과근무 시간·초과 분은 참고로 남기고, 비고에 사유를 적는다.)
     """
     import openpyxl
 
@@ -866,6 +900,13 @@ def patch_overtime_exempt_workbooks(res: Any, out_payroll: Path, out_overtime: P
     if not exempt:
         return
     dim = res.days_in_month
+    mk = f"{res.year:04d}-{res.month:02d}"
+
+    def _day_note() -> str:
+        return "12월부터 별도 추가근무수당 미적용 → 0원" if mk >= OVERTIME_ZERO_FROM else "별도 추가수당 제외 대상(점장 등) → 0원"
+
+    def _summary_note() -> str:
+        return "12월부터 별도 추가근무수당 미적용 → 0원" if mk >= OVERTIME_ZERO_FROM else "별도 추가근무수당 제외 대상(점장 등) → 0원"
 
     # ---------- 급여계산표 ----------
     wb = openpyxl.load_workbook(out_payroll)
@@ -882,7 +923,7 @@ def patch_overtime_exempt_workbooks(res: Any, out_payroll: Path, out_overtime: P
                     ws[f"S{r}"] = 0   # 추가수당(원)
                     if (d.ot_min or 0) > 30:
                         cur = str(ws[f"Z{r}"].value or "").strip()
-                        note = "별도 추가수당 제외 대상(점장 등) → 0원"
+                        note = _day_note()
                         if note not in cur:
                             ws[f"Z{r}"] = (cur + " · " + note) if cur else note
         if "근무집계" in wb.sheetnames:
@@ -890,7 +931,7 @@ def patch_overtime_exempt_workbooks(res: Any, out_payroll: Path, out_overtime: P
             for idx, s in exempt:
                 r = 4 + idx
                 cur = str(ws[f"AB{r}"].value or "").strip()
-                note = "별도 추가근무수당 제외 대상(점장 등) → 0원"
+                note = _summary_note()
                 if note not in cur:
                     ws[f"AB{r}"] = (cur + " / " + note) if cur else note
         for idx, s in exempt:
@@ -899,7 +940,10 @@ def patch_overtime_exempt_workbooks(res: Any, out_payroll: Path, out_overtime: P
             ws = wb[s.name]
             v = ws["A5"].value
             if isinstance(v, str) and v.startswith("=") and "원(급여 합계 제외)" in v:
-                ws["A5"] = v.replace("원(급여 합계 제외)", "원(별도 추가수당 제외 대상 · 급여 합계 제외)")
+                rep = ("원(12월부터 별도 추가수당 미적용 · 급여 합계 제외)"
+                       if getattr(s, "_ot_rule_zero", False)
+                       else "원(별도 추가수당 제외 대상 · 급여 합계 제외)")
+                ws["A5"] = v.replace("원(급여 합계 제외)", rep)
         wb.save(out_payroll)
     finally:
         wb.close()
@@ -907,6 +951,19 @@ def patch_overtime_exempt_workbooks(res: Any, out_payroll: Path, out_overtime: P
     # ---------- 추가근무수당 ----------
     wb = openpyxl.load_workbook(out_overtime)
     try:
+        if "한눈에_보기" in wb.sheetnames:
+            ws_home = wb["한눈에_보기"]
+            if mk >= OVERTIME_ZERO_FROM:
+                ws_home["A2"] = ("급여계산표의 세전 합계에는 포함되지 않습니다 · "
+                                 "2026-12부터 전 직원 별도 추가근무수당 미적용(0원) · 연장 기록은 참고용")
+            # 지급 대상 행이 하나도 없으면(전원 0원) 「돈 나가는 날짜만 보기」 합계 수식 범위가
+            # 거꾸로(G18:G17) 되어 오류(#NULL!)가 나므로 0원으로 고친다.
+            for row in ws_home.iter_rows():
+                for c in row:
+                    if isinstance(c.value, str) and c.value.startswith("=SUM(G"):
+                        m = re.match(r"^=SUM\(G(\d+):G(\d+)\)$", c.value)
+                        if m and int(m.group(1)) > int(m.group(2)):
+                            c.value = 0
         if "전체_추가근무내역" in wb.sheetnames:
             ws = wb["전체_추가근무내역"]
             for idx, s in exempt:
@@ -919,7 +976,9 @@ def patch_overtime_exempt_workbooks(res: Any, out_payroll: Path, out_overtime: P
                     ws[f"J{r}"] = 0   # 지급액(원)
                     if (getattr(d, "_ot_raw_pay", 0) or 0) > 0:
                         cur = str(ws[f"N{r}"].value or "").strip()
-                        note = "별도 추가수당 제외 대상(점장 등)"
+                        note = ("12월부터 별도 추가수당 미적용"
+                                if getattr(s, "_ot_rule_zero", False)
+                                else "별도 추가수당 제외 대상(점장 등)")
                         if note not in cur:
                             ws[f"N{r}"] = (cur + " · " + note) if cur else note
         for idx, s in exempt:
@@ -928,13 +987,20 @@ def patch_overtime_exempt_workbooks(res: Any, out_payroll: Path, out_overtime: P
             ws = wb[s.name]
             r1 = 2 + idx * dim
             r2 = r1 + dim - 1
+            if getattr(s, "_ot_rule_zero", False):
+                head_note = "12월부터 별도 추가수당 미적용 (0원)"
+                body_note = ("※ 2026-12부터 전 직원 별도 추가근무수당 미적용(0원)입니다 — 초과근무 기록은 참고로 남기고 지급액은 0원으로 계산했습니다. "
+                             "급여계산표 세전 합계에도 포함되지 않습니다.")
+            else:
+                head_note = "별도 추가수당 제외 대상 (0원)"
+                body_note = ("※ 별도 추가수당 제외 대상(점장 등)입니다 — 초과근무 기록은 참고로 남기고 지급액은 0원으로 계산했습니다. "
+                             "급여계산표 세전 합계에도 포함되지 않습니다.")
             ws["A2"] = (
-                f'="{s.name} · {s.role} · 별도 추가수당 제외 대상 (0원) · 초과근무 참고 "'
+                f'="{s.name} · {s.role} · {head_note} · 초과근무 참고 "'
                 f'&COUNTIF(전체_추가근무내역!H{r1}:H{r2},">0")&"일 · "'
                 f'&SUM(전체_추가근무내역!H{r1}:H{r2})&"분"'
             )
-            ws["A3"] = ("※ 별도 추가수당 제외 대상(점장 등)입니다 — 초과근무 기록은 참고로 남기고 지급액은 0원으로 계산했습니다. "
-                         "급여계산표 세전 합계에도 포함되지 않습니다.")
+            ws["A3"] = body_note
         wb.save(out_overtime)
     finally:
         wb.close()
@@ -1743,16 +1809,24 @@ class PayrollApp:
         res.meta["confirmed_adjustments_applied"] = applied
 
     def _apply_overtime_exempt(self, res: Any) -> None:
-        """별도 추가근무수당 제외(점장 등) — 엔진 무수정, 앱 레이어에서 지급액만 0원으로 맞춘다.
+        """별도 추가근무수당 0원 처리 — 엔진 무수정, 앱 레이어에서 지급액만 0원으로 맞춘다.
 
+        - v1.2: 직원별 제외(점장 등) — employees.json 의 overtime_exempt.
+        - v1.4.2: 2026-12 이후 달은 employees.json 설정과 무관하게 전 직원 별도 추가근무수당 0원(미적용).
+          2026-11 이하 달은 기존 설정 그대로(11월 공식 명세서 100% 보존).
         - 직원: overtime_total=0 · separate_ot_days=0 (원래 값은 _ot_raw_total/_ot_raw_days 에 보관)
         - 일별: ot_pay=0 (원래 값 _ot_raw_pay · 인정 분 ot_recognized_min 은 참고용으로 유지)
         - 합계: res.meta totals.overtime_separate 재계산, 엔진 검산·법정 비교 문구도 새 합계로 갱신
         """
+        mk = f"{res.year:04d}-{res.month:02d}"
+        zero_rule = mk >= OVERTIME_ZERO_FROM
         emp_by = {e["name"]: e for e in (self._employees_data.get("employees") or [])}
         exempt_names = {n for n, e in emp_by.items() if bool(e.get("overtime_exempt", False))}
+        if zero_rule:
+            exempt_names = {s.name for s in res.employees}
         for s in res.employees:
             s._overtime_exempt = s.name in exempt_names
+            s._ot_rule_zero = zero_rule
             s._ot_raw_total = int(s.overtime_total or 0)
             s._ot_raw_days = int(s.separate_ot_days or 0)
             if s._overtime_exempt:
@@ -1763,17 +1837,22 @@ class PayrollApp:
         for d in res.days:
             if d.name in exempt_names:
                 d._ot_exempt = True
+                d._ot_rule_zero = zero_rule
                 d._ot_raw_pay = int(d.ot_pay or 0)
                 d.ot_pay = 0
-        total_ot = sum(int(s.overtime_total or 0) for s in res.employees)
-        res.meta.setdefault("totals", {})["overtime_separate"] = total_ot
+        res.meta["overtime_zero_rule"] = zero_rule
+        res.meta.setdefault("totals", {})["overtime_separate"] = sum(int(s.overtime_total or 0) for s in res.employees)
+        total_ot = int(res.meta["totals"]["overtime_separate"] or 0)
         for c in res.checks:
             if c.get("item") == "별도 추가근무수당이 급여 합계에 미포함":
                 c["value"] = f"별도 {total_ot:,}원"
         # 법정 1.5배 비교(엔진 법정검토 예외) — 제외 직원을 뺀 금액으로 다시 계산해 문구를 맞춘다
         legal = pe.D(0)
         for s in res.employees:
-            if s._overtime_exempt or not s.hourly_wage or not s.overtime_total:
+            if zero_rule:
+                if not s.hourly_wage or not int(getattr(s, "_ot_raw_total", 0) or 0):
+                    continue
+            elif s._overtime_exempt or not s.hourly_wage or not s.overtime_total:
                 continue
             recog_h = sum(d.ot_recognized_min for d in res.days if d.name == s.name) / 60.0
             legal += pe.D(int(s.hourly_wage)) * pe.D(str(recog_h)) * pe.D("1.5")
@@ -1781,13 +1860,21 @@ class PayrollApp:
         exempt_list = ", ".join(sorted(n for n in exempt_names if any(s.name == n for s in res.employees)))
         for e in res.exceptions:
             if e.name == "전체" and str(e.text).startswith("별도 추가근무수당은"):
-                e.text = (
-                    f"별도 추가근무수당은 '첫 30분 제외 + 30분당 5,000원' 정액입니다. 별도 추가수당 제외 대상"
-                    f"({exempt_list})을 빼면 지급 대상은 {total_ot:,}원입니다. 같은 인정시간을 법정 연장(1.5배)으로 "
-                    f"계산하면 {legal_i:,}원으로 {legal_i - total_ot:,}원 차이가 납니다. 첫 30분 제외분은 별도."
-                )
-                e.treatment = f"내부 규칙대로 {total_ot:,}원 지급(급여 합계 미포함)"
-                e.impact_won = legal_i - total_ot
+                if zero_rule:
+                    e.text = (
+                        f"별도 추가근무수당은 '첫 30분 제외 + 30분당 5,000원' 정액이지만 2026-12부터 전 직원 미적용(0원)입니다. "
+                        f"같은 인정시간을 법정 연장(1.5배)으로 계산하면 {legal_i:,}원이고, 내부 규칙 0원과 {legal_i - total_ot:,}원 차이가 납니다(참고). 첫 30분 제외분은 별도."
+                    )
+                    e.treatment = "12월부터 전 직원 미적용 → 0원(급여 합계 미포함)"
+                    e.impact_won = legal_i - total_ot
+                else:
+                    e.text = (
+                        f"별도 추가근무수당은 '첫 30분 제외 + 30분당 5,000원' 정액입니다. 별도 추가수당 제외 대상"
+                        f"({exempt_list})을 빼면 지급 대상은 {total_ot:,}원입니다. 같은 인정시간을 법정 연장(1.5배)으로 "
+                        f"계산하면 {legal_i:,}원으로 {legal_i - total_ot:,}원 차이가 납니다. 첫 30분 제외분은 별도."
+                    )
+                    e.treatment = f"내부 규칙대로 {total_ot:,}원 지급(급여 합계 미포함)"
+                    e.impact_won = legal_i - total_ot
 
     # ---------------- v1.3 자율 조기퇴근 무급 차감 ----------------
     @staticmethod
@@ -2095,7 +2182,10 @@ class PayrollApp:
                     parts.append(f"야간 {nh:g}H × 0.5 = +{n_pay:,}원")
                 if int(d.ot_recognized_min or 0) > 0:
                     if bool(getattr(d, "_ot_exempt", False)):
-                        parts.append(f"연장 {float(d.ot_recognized_min) / 60.0:g}H 추가수당 제외(점장)")
+                        if bool(getattr(d, "_ot_rule_zero", False)):
+                            parts.append(f"연장 {float(d.ot_recognized_min) / 60.0:g}H 추가수당 없음(12월~)")
+                        else:
+                            parts.append(f"연장 {float(d.ot_recognized_min) / 60.0:g}H 추가수당 제외(점장)")
                     elif int(d.ot_pay or 0) > 0:
                         total += int(d.ot_pay)
                         parts.append(f"연장 추가수당 +{int(d.ot_pay):,}원")
@@ -2237,6 +2327,7 @@ class PayrollApp:
             "night_sched_h": d.night_sched_h, "night_actual_h": d.night_actual_h,
             "ot_min": d.ot_min, "ot_recognized_min": d.ot_recognized_min, "ot_pay": d.ot_pay,
             "ot_exempt": bool(getattr(d, "_ot_exempt", False)),
+            "ot_zero_rule": bool(getattr(d, "_ot_rule_zero", False)),
             "ot_pay_raw": int(getattr(d, "_ot_raw_pay", d.ot_pay or 0)),
             "vs8h": round((d.work_h or 0.0) - 8.0, 2) if d.has_record else None,
             "ref_15x": None,
@@ -2363,8 +2454,12 @@ class PayrollApp:
             title = f"{name} · 부분 재직 최저임금을 확인해 주세요"
             desc = "일할 계산한 금액도 최저임금 이상인지 확인이 필요해요."
         elif t.startswith("별도 추가근무수당은"):
-            title = "전체 · 별도 추가근무수당이 법정 연장수당보다 적어요"
-            desc = "30분당 5,000원 정액으로 지급해요. 같은 시간을 법정 1.5배로 계산하면 금액이 달라져요."
+            if "미적용(0원)" in t or "12월부터" in t:
+                title = "전체 · 별도 추가근무수당 12월부터 미적용"
+                desc = "2026-12부터 전 직원 별도 추가근무수당은 0원입니다. 같은 시간을 법정 1.5배로 계산한 금액은 참고용이에요."
+            else:
+                title = "전체 · 별도 추가근무수당이 법정 연장수당보다 적어요"
+                desc = "30분당 5,000원 정액으로 지급해요. 같은 시간을 법정 1.5배로 계산하면 금액이 달라져요."
         elif t.startswith("빨간날(토·일·공휴일) 기준"):
             title = f"{name} · 휴일 기준을 바꾸면 금액이 달라져요"
             desc = "지금은 '덜 쉰 날 개수' 기준이에요. 화면 위에서 '날짜별 빨간날 1.5배'로 바꾸면 금액이 달라져요."
@@ -2445,6 +2540,7 @@ class PayrollApp:
                 "hourly_wage": s.hourly_wage, "hourly_confirmed": bool(s.hourly_confirmed),
                 "probation_rate": float(s.probation_rate), "lateness_exempt": bool(s.lateness_exempt),
                 "overtime_exempt": bool(getattr(s, "_overtime_exempt", False)),
+                "overtime_zero_rule": bool(getattr(s, "_ot_rule_zero", False)),
                 "probation_split": getattr(s, "_probation_split", None),
                 "month_base": s.month_base, "month_meal": s.month_meal, "month_position": s.month_position,
                 "fixed_deduction": s.fixed_deduction,
@@ -2500,6 +2596,9 @@ class PayrollApp:
         return {
             "month": f"{res.year:04d}-{res.month:02d}",
             "year": res.year, "month_num": res.month,
+            "overtime_zero_rule": bool(res.meta.get("overtime_zero_rule", f"{res.year:04d}-{res.month:02d}" >= OVERTIME_ZERO_FROM)),
+            "overtime_zero_from": OVERTIME_ZERO_FROM,
+            "overtime_zero_note": OVERTIME_ZERO_NOTE,
             "days_in_month": res.days_in_month,
             "month_start": res.month_start, "month_end": res.month_end,
             "holiday_mode": mode,
@@ -3004,7 +3103,7 @@ class PayrollApp:
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    server_version = "HangangPayroll/1.4.1"
+    server_version = "HangangPayroll/1.4.2"
 
     @property
     def app(self) -> PayrollApp:
@@ -3229,7 +3328,7 @@ def _probe_existing(host: str, port: int) -> bool:
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    ap = argparse.ArgumentParser(description="한강점 급여 정산기 v1.4.1 (로컬 전용)")
+    ap = argparse.ArgumentParser(description="한강점 급여 정산기 v1.4.2 (로컬 전용)")
     ap.add_argument("--port", type=int, default=int(os.environ.get("HANGANG_PORT", DEFAULT_PORT)))
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--data-dir", default=os.environ.get("HANGANG_DATA_DIR") or None)

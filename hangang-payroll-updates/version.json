@@ -1,16 +1,16 @@
 {
-  "version": "1.4.1",
+  "version": "1.4.2",
   "min_launcher": "1.3",
   "released": "2026-12-22",
-  "notes": "달력 일별 금액(그날 번 돈) · 일별 금액과 조기퇴근 차감이 같은 통상시급 사용 · 업데이트 후 재시작 전에는 재시작 안내 표시",
+  "notes": "12월부터 전 직원 별도 추가근무수당 미적용(0원) · 달력 연장 배지 참고 유지 · 11월 이하 기존 설정 보존",
   "files": {
     "app_server.py": {
-      "sha256": "a40cbbc1867d759543d39c8ae93cbce02bd612c6e5e399ecdd0ca3a453bc981b",
-      "size": 171306
+      "sha256": "929384a566540d0b383153073ef0263a23bf35a41084da99d2d67303bbff737b",
+      "size": 178474
     },
     "static/index.html": {
-      "sha256": "9ede2aa05e967c3530e80548f0865e1917c693f6e430318de74da4e5abd2bab1",
-      "size": 119156
+      "sha256": "8a751c5adca9ba384f6fa67f911b76c56d9a0b6e62c3dd1b5354c2f0523f1009",
+      "size": 120268
     },
     "static/favicon.svg": {
       "sha256": "029ee027acd1104df9d5fca672a1838d9ce9847149b50be6da43a5d660758382",

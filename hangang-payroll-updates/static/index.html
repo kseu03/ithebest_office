@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 <link rel="alternate icon" href="/favicon.ico">
-<title>한강점 급여 정산기 v1.4.1</title>
+<title>한강점 급여 정산기 v1.4.2</title>
 <style>
 :root{
   --bg:#F5F6F8; --surface:#FFFFFF; --ink:#17191C; --ink2:#333A42; --muted:#646B75;
@@ -437,7 +437,7 @@ table.summary tfoot td:first-child{padding-left:20px;text-align:left}
   <div class="topbar-in">
     <div class="brand">
       <div class="brand-text">
-        <h1>한강점 급여 정산기 v1.4.1</h1>
+        <h1>한강점 급여 정산기 v1.4.2</h1>
         <p>아우어베이커리 여의도 한강공원점 · 세전 금액 기준 · 계산은 이 컴퓨터 안에서만</p>
       </div>
     </div>
@@ -813,6 +813,8 @@ function renderHome() {
   const excludedTxt = R.excluded.length ? R.excluded.map((x) => `${x.name}(${x.reason})`).join(", ") : "없음";
   const holiTxt = R.holidays.length ? R.holidays.map((h) => `${h.day}일 ${h.name}`).join(", ") : "없음";
   const att = S.attendance;
+  const otZeroRule = !!R.overtime_zero_rule;
+  const otZeroNote = R.overtime_zero_note || "12월부터 미적용";
 
   let info = "";
   if (!R.attendance_for_month) {
@@ -853,11 +855,11 @@ function renderHome() {
       <td class="num">${num(payN)}<div class="cell-sub">${subPay}</div></td>
       <td class="num ${dedTotal ? "neg" : ""}">${dedTotal ? "−" + num(dedTotal) : "0"}${dedSub ? `<div class="cell-sub">${dedSub}</div>` : ""}</td>
       <td class="num strong">${num(e.gross)}${grossSub}</td>
-      <td class="num blue">${num(e.overtime_total)}${e.overtime_exempt ? `<div class="cell-sub">수당 제외</div>` : ""}</td>
+      <td class="num blue">${num(e.overtime_total)}${e.overtime_zero_rule ? `<div class="cell-sub">${esc(otZeroNote)}</div>` : (e.overtime_exempt ? `<div class="cell-sub">수당 제외</div>` : "")}</td>
     </tr>`;
   }).join("");
 
-  const exemptNames = R.employees.filter((e) => e.overtime_exempt).map((e) => e.name);
+  const exemptNames = R.employees.filter((e) => e.overtime_exempt && !e.overtime_zero_rule).map((e) => e.name);
 
   const tBase = t.base + t.meal + t.position;
   const tEarly = Number(t.early_leave || 0);
@@ -893,7 +895,9 @@ function renderHome() {
     <div class="card kpi kpi-blue">
       <div class="k-label"><span class="dot"></span>별도 추가근무수당 (합계 미포함)</div>
       <div class="k-value">${wonUnit(t.overtime_separate)}</div>
-      <div class="k-sub">30분당 5,000원 · 세전 합계에 넣지 않습니다${exemptNames.length ? ` · 별도수당 제외: ${esc(exemptNames.join(", "))}` : ""}</div>
+      <div class="k-sub">${otZeroRule
+        ? `${esc(otZeroNote)} · 전 직원 0원 · 세전 합계에 넣지 않습니다`
+        : `30분당 5,000원 · 세전 합계에 넣지 않습니다${exemptNames.length ? ` · 별도수당 제외: ${esc(exemptNames.join(", "))}` : ""}`}</div>
     </div>
     <div class="card kpi kpi-orange">
       <div class="k-label"><span class="dot"></span>확인 필요 건수</div>
@@ -930,7 +934,7 @@ function renderHome() {
           <td>${num(t.night + t.holiday)}</td>
           <td class="neg">${tDed ? "−" + num(tDed) : "0"}${tDedSub ? `<div class="cell-sub" style="font-weight:500">${tDedSub}</div>` : ""}</td>
           <td class="strong">${num(t.gross)}</td>
-          <td class="blue">${num(t.overtime_separate)}</td>
+          <td class="blue">${num(t.overtime_separate)}${otZeroRule ? `<div class="cell-sub" style="font-weight:500">${esc(otZeroNote)}</div>` : ""}</td>
         </tr>
       </tfoot>
     </table>
@@ -943,7 +947,7 @@ function renderHome() {
     </div>
     <ul class="todo-list">
       ${todoItems}
-      <li><span class="mini-kind">안내</span><span>빈 출퇴근 <strong>${offDays}일</strong>은 결근이 아닌 '휴무(기록 없음)'로 처리했습니다. 별도 추가근무수당 <strong>${won(t.overtime_separate)}</strong>은 세전 합계에 넣지 않았습니다${exemptNames.length ? ` (별도 추가수당 제외 대상: ${esc(exemptNames.join(", "))} → 0원)` : ""}.</span></li>
+      <li><span class="mini-kind">안내</span><span>빈 출퇴근 <strong>${offDays}일</strong>은 결근이 아닌 '휴무(기록 없음)'로 처리했습니다. 별도 추가근무수당 <strong>${won(t.overtime_separate)}</strong>은 세전 합계에 넣지 않았습니다${exemptNames.length ? ` (별도 추가수당 제외 대상: ${esc(exemptNames.join(", "))} → 0원)` : (otZeroRule ? ` (2026년 12월부터 전 직원 미적용 → 0원)` : "")}.</span></li>
     </ul>
   </div>`;
 }
@@ -953,9 +957,11 @@ function renderHome() {
    ============================================================ */
 function formulaLines(e, R, mode) {
   const d = R.days_in_month;
-  const otTxt = e.overtime_exempt
-    ? "별도 추가수당 제외 대상 (0원) · 합계 밖"
-    : `(별도 추가근무수당 ${won(e.overtime_total)}은 합계 밖)`;
+  const otTxt = e.overtime_zero_rule
+    ? "12월부터 별도 추가근무수당 미적용 (0원) · 합계 밖"
+    : (e.overtime_exempt
+      ? "별도 추가수당 제외 대상 (0원) · 합계 밖"
+      : `(별도 추가근무수당 ${won(e.overtime_total)}은 합계 밖)`);
   const elAmt = Number(e.early_leave_amount || 0);
   const elH = Number(e.early_leave_h_total || 0);
   const elDays = Number(e.early_leave_days || 0);
@@ -1076,7 +1082,7 @@ function dayCell(d, mode, emp) {
   if (show15 && d.ref_15x != null) inner += `<div class="c-ref">1.5배 참고 ${num(d.ref_15x)}원</div>`;
   if (d.late_min > 0) inner += `<div class="c-late">지각 ${d.late_min}분${d.deduct_min > 0 ? ` · 공제 ${d.deduct_min}분` : ""}</div>`;
   if (d.ot_exempt) {
-    if ((d.ot_recognized_min || 0) > 0) inner += `<div class="c-otoff">추가수당 제외</div>`;
+    if ((d.ot_recognized_min || 0) > 0) inner += `<div class="c-otoff">${d.ot_zero_rule ? "추가수당 없음(12월~)" : "추가수당 제외"}</div>`;
   } else if (d.ot_pay > 0) {
     inner += `<div class="c-ot">추가수당 +${num(d.ot_pay)}원</div>`;
   }
@@ -1146,7 +1152,7 @@ function renderCalendar() {
     <span class="stat-pill">지각 공제 <b>${e.deduct_min_total}분</b>${e.lateness_amount ? ` (${won(e.lateness_amount)})` : ""}</span>
     ${e.early_leave_days ? `<span class="stat-pill">조기퇴근 무급 <b>${e.early_leave_days}일 ${fmtH(e.early_leave_h_total)}H</b>${e.early_leave_amount ? ` (${won(e.early_leave_amount)})` : ""}</span>` : ""}
     ${e.early_leave_company_days ? `<span class="stat-pill">회사 지시(미차감) <b>${e.early_leave_company_days}일</b></span>` : ""}
-    ${e.overtime_exempt ? `<span class="stat-pill">별도 추가수당 <b>제외 대상 (0원)</b></span>` : ""}
+    ${e.overtime_zero_rule ? `<span class="stat-pill">별도 추가수당 <b>12월부터 미적용 (0원)</b></span>` : (e.overtime_exempt ? `<span class="stat-pill">별도 추가수당 <b>제외 대상 (0원)</b></span>` : "")}
     ${e.probation_split && e.probation_split.mode === "split" ? `<span class="stat-pill">수습 90% <b>${esc(e.probation_split.probation_end.slice(5))}까지</b> · ${esc(e.probation_split.full_start.slice(5))}부터 100%</span>` : ""}
     ${e.probation_split && e.probation_split.mode === "ended" ? `<span class="stat-pill">수습 종료 <b>${esc(e.probation_split.probation_end)}</b> → 100%</span>` : ""}
     ${nSpecial ? `<span class="stat-pill">특수 유급일 <b>${nSpecial}일</b></span>` : ""}
@@ -1160,7 +1166,7 @@ function renderCalendar() {
   // v1.4.1: 새 화면만 먼저 열리고 프로그램(검은 창)이 아직 재시작되지 않은 경우(옛 서버 payload — daily_pay 없음)
   const needsRestart = R.days.length > 0 && !Object.prototype.hasOwnProperty.call(R.days[0], "daily_pay");
   const restartNote = needsRestart
-    ? `<div class="notice-warn" style="margin:0 4px 10px">새 화면(v1.4.1)은 열렸지만 <b>프로그램(검은 창)이 아직 다시 시작되지 않았어요.</b> 검은 창을 닫고 [실행하기]를 다시 누르면 날짜별 금액이 표시됩니다. (지금 보이는 화면은 이전 버전 서버가 계산한 값입니다)</div>`
+    ? `<div class="notice-warn" style="margin:0 4px 10px">새 화면(v1.4.2)은 열렸지만 <b>프로그램(검은 창)이 아직 다시 시작되지 않았어요.</b> 검은 창을 닫고 [실행하기]를 다시 누르면 날짜별 금액이 표시됩니다. (지금 보이는 화면은 이전 버전 서버가 계산한 값입니다)</div>`
     : "";
 
   return `
@@ -1188,7 +1194,9 @@ function renderCalendar() {
       <span><i class="lg off"></i>휴무(기록 없음) · 클릭해 특수 유급일 지정</span>
       ${mode === "red_day_15x" ? `<span><i class="lg c15">1.5배</i>빨간날 근무 → 1.5배 참고액</span>` : ""}
       <span><i class="lg c15" style="background:var(--charcoal);color:#fff;border-color:var(--charcoal)">연장</i>연장 인정시간(추가수당 별도)</span>
-      ${e.overtime_exempt ? `<span class="muted">${esc(e.name)}는 별도 추가수당 제외 대상(점장 등) — 연장 배지만 남기고 추가수당은 0원입니다.</span>` : ""}
+      ${e.overtime_zero_rule
+        ? `<span class="muted">12월부터 전 직원 별도 추가수당 미적용 — 연장 배지만 참고로 남기고 추가수당은 0원입니다.</span>`
+        : (e.overtime_exempt ? `<span class="muted">${esc(e.name)}는 별도 추가수당 제외 대상(점장 등) — 연장 배지만 남기고 추가수당은 0원입니다.</span>` : "")}
       <span><i class="lg c15">단축</i>단축근무</span>
       <span><i class="lg c15" style="color:var(--red-d);border-color:#E3BCBC">조퇴</i>조퇴·조기 퇴근</span>
       <span><i class="lg c15" style="color:var(--red-d);border-color:#E3BCBC">조기퇴근 −N.NH</i>조기퇴근 무급 차감 (칸을 누르면 회사 지시로 전환)</span>
@@ -1554,7 +1562,7 @@ function renderManage() {
       근무 유형은 <b>월급제 / 수습 90% / 시급제(알바)</b>를 고릅니다. 시급제는 <b>시급 × 월 인정시간(H)</b>으로 계산하며, H를 비우면 출퇴근 엑셀에서 자동 집계합니다.<br>
       퇴사일을 적으면 그 달까지는 일할 계산되고, 다음 달부터는 자동으로 계산에서 빠집니다. 통상시급을 비워 두면 '미확정'으로 두고 야간·휴일·지각 금액은 0원으로 보류합니다.<br>
       통상시급 칸 아래 <b>자동 계산(209H) = (기본급 + 식대 + 보직수당) ÷ 209</b> 안내가 실시간으로 나오고, [자동 적용]을 누르면 그 값이 칸에 들어갑니다(직접 적은 시급은 그대로 유지).<br>
-      <b>별도 추가수당 제외 (점장 등)</b>를 체크하면 그 직원의 별도 추가근무수당을 0원으로 계산합니다(세전 합계·엑셀에도 동일). <b>수습 종료일</b>을 적으면 그날까지 수습 90%, 다음 날부터 100%로 월 중간도 자동 일할 분할합니다.<br>
+      <b>별도 추가수당 제외 (점장 등)</b>를 체크하면 그 직원의 별도 추가근무수당을 0원으로 계산합니다(세전 합계·엑셀에도 동일). <b>2026년 12월부터는 체크 여부와 상관없이 전 직원 별도 추가근무수당이 0원(12월부터 미적용)</b>입니다. <b>수습 종료일</b>을 적으면 그날까지 수습 90%, 다음 날부터 100%로 월 중간도 자동 일할 분할합니다.<br>
       <b>조기퇴근 무급 차감 (약정서 적용)</b>을 체크하면 <b>적용 시작일(기본 2026-12-01)</b>부터 8시간에 못 미친 시간을 무급 차감합니다(8H−인정근로시간−지각분 · 10분 미만 무시 · 0.1H 단위 × 통상시급). 11월 이전 달은 영향이 없습니다.
     </div>
   </div>
